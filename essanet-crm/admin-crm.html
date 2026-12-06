@@ -721,7 +721,7 @@ let sbConfig = {
                 });
                 if (!res.ok) return false;
                 const rows = await res.json();
-                if (!Array.isArray(rows) || rows.length === 0) return false;
+                if (!Array.isArray(rows)) return false;
 
                 clients = rows.map(r => ({
                     code: r.customer_code,
