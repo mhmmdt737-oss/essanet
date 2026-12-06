@@ -142,3 +142,1400 @@
                     <button onclick="handleAdminLogout()" class="p-2 rounded-xl bg-rose-500/20 text-rose-200 hover:bg-rose-500/30" title="Keluar / Kunci Layar">
                         <i data-lucide="lock" class="w-4 h-4"></i>
                     </button>
+                </div>
+            </div>
+
+            <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto">
+                <button onclick="switchTab('crm')" id="nav-crm" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-md shadow-blue-600/20 whitespace-nowrap transition">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                    <span>Daftar Klien (CRM)</span>
+                </button>
+
+                <button onclick="switchTab('tickets')" id="nav-tickets" class="nav-btn flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap transition">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
+                        <span>Tiket & Request WiFi</span>
+                    </div>
+                    <span id="ticket-badge-count" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-navy-950">2</span>
+                </button>
+
+                <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                    <span>Akun Admin & Pengaturan</span>
+                </button>
+            </nav>
+
+            <div class="hidden lg:flex flex-col gap-3 mt-auto p-4 m-3 rounded-2xl bg-navy-950/80 border border-white/10">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-slate-400">Siklus Tagihan Aktif</span>
+                    <span id="sidebar-period-badge" class="px-2 py-0.5 rounded-md bg-blue-500/20 text-cyan-300 text-[11px] font-bold">
+                        Des 2026
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Tagihan otomatis terbit tiap <strong class="text-white">Tgl 1</strong> & jatuh tempo pada <strong class="text-amber-300">Tgl 5</strong> setiap bulannya.
+                </p>
+                <button onclick="triggerNewBillingCycle(true)" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition" title="Reset semua status tagihan menjadi Belum Bayar untuk siklus bulan ini">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-cyan-300"></i>
+                    <span>Reset Siklus Bulan Ini</span>
+                </button>
+                <button onclick="handleAdminLogout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Keluar / Kunci Layar</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 flex flex-col min-w-0">
+
+            <!-- Top Header Bar -->
+            <header class="bg-white border-b border-slate-200 px-5 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 id="page-title" class="text-lg lg:text-xl font-extrabold text-slate-900 tracking-tight">Daftar Klien WiFi ESSANET</h2>
+                        <span id="header-today-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                            Hari ini: 07 Des 2026
+                        </span>
+                    </div>
+                    <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">Tagihan terbit otomatis setiap tanggal 1 & batas bayar tanggal 5 setiap bulan.</p>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <button onclick="triggerNewBillingCycle(true)" class="lg:hidden px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition" title="Reset Siklus Bulan Ini">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-blue-600"></i>
+                        <span class="hidden sm:inline">Reset Siklus</span>
+                    </button>
+                    <button onclick="openClientModal()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-md shadow-blue-700/20 flex items-center gap-2 transition active:scale-95">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>+ Tambah Klien</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DAFTAR KLIEN (CRM) & SIKLUS TAGIHAN -->
+            <div id="tab-crm" class="p-5 lg:p-8 space-y-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 lg:gap-5">
+                    <div class="bg-white p-4 lg:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500">Total Klien Aktif</span>
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="stat-total-clients" class="text-xl lg:text-2xl font-extrabold text-slate-900">0</p>
+                        <p id="stat-online-count" class="text-[11px] text-emerald-600 font-semibold mt-1">0 Online • 0 Isolir</p>
+                    </div>
+
+                    <div class="bg-white p-4 lg:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500">Sudah Lunas</span>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="stat-paid-amount" class="text-lg lg:text-2xl font-extrabold text-emerald-700">Rp 0</p>
+                        <p id="stat-paid-count" class="text-[11px] text-slate-400 font-medium mt-1">0 Klien lunas bulan ini</p>
+                    </div>
+
+                    <div class="bg-white p-4 lg:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500">Belum Lunas</span>
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="stat-unpaid-amount" class="text-lg lg:text-2xl font-extrabold text-slate-900">Rp 0</p>
+                        <p id="stat-unpaid-count" class="text-[11px] text-slate-400 font-medium mt-1">0 Klien belum bayar</p>
+                    </div>
+
+                    <div class="bg-white p-4 lg:p-5 rounded-2xl border border-rose-200/80 bg-rose-50/30 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-rose-700">Terlambat (&gt; Tgl 5)</span>
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p id="stat-overdue-count" class="text-xl lg:text-2xl font-extrabold text-rose-700">0 Klien</p>
+                        <p id="stat-overdue-amount" class="text-[11px] text-rose-600 font-semibold mt-1">Rp 0 menunggak</p>
+                    </div>
+                </div>
+
+                <!-- Bar Pencarian, Filter & Export/Import -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setClientFilter('ALL')" id="filter-ALL" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition">Semua Klien</button>
+                        <button onclick="setClientFilter('OVERDUE')" id="filter-OVERDUE" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">🚨 Terlambat (&gt; Tgl 5)</button>
+                        <button onclick="setClientFilter('UNPAID')" id="filter-UNPAID" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Belum Bayar</button>
+                        <button onclick="setClientFilter('PAID')" id="filter-PAID" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">✓ Lunas</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative flex-1 sm:w-64">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </span>
+                            <input type="text" id="client-search-input" oninput="renderClientTable()" placeholder="Cari nama, kode, alamat..."
+                                class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+
+                        <button onclick="exportClientsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition" title="Unduh ke Excel / Google Spreadsheet">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>Export Spreadsheet</span>
+                        </button>
+
+                        <button onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold flex items-center gap-1.5 transition" title="Import massal dari Excel / Google Spreadsheet (CSV)">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Import CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar Klien CRM -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Klien & Alamat</th>
+                                    <th class="py-3.5 px-4">Paket & Harga</th>
+                                    <th class="py-3.5 px-4">WiFi (SSID / Sandi)</th>
+                                    <th class="py-3.5 px-4">Siklus & Jatuh Tempo</th>
+                                    <th class="py-3.5 px-4">Status Tagihan</th>
+                                    <th class="py-3.5 px-4">Koneksi</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi Cepat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crm-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: TIKET GANGGUAN & REQUEST GANTI SANDI WIFI -->
+            <div id="tab-tickets" class="hidden p-5 lg:p-8 max-w-5xl space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-slate-100">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                                <i data-lucide="key-round" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Request Ganti Sandi WiFi</h3>
+                                <p class="text-[11px] text-slate-500">Klik "Terapkan & Selesai" untuk memperbarui data di CRM.</p>
+                            </div>
+                        </div>
+                        <div id="admin-pw-requests-list" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                        <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-slate-100">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="wrench" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Tiket Gangguan Pelanggan</h3>
+                                <p class="text-[11px] text-slate-500">Pantau dan selesaikan laporan kendala jaringan.</p>
+                            </div>
+                        </div>
+                        <div id="admin-tickets-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: AKUN ADMIN, REKENING ESSANET & SUPABASE -->
+            <div id="tab-settings" class="hidden p-5 lg:p-8 max-w-4xl space-y-6">
+
+                <!-- Card Keamanan Akun Login Admin -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                    <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Keamanan Akun Login Admin</h3>
+                            <p class="text-xs text-slate-500">Password admin tersinkron otomatis ke tabel <code class="font-mono">app_settings</code> di Supabase bila koneksi cloud aktif.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="saveAdminCredentials(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Username Admin Baru</label>
+                                <input type="text" id="admin-new-username" required placeholder="admin"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Admin Baru (Min. 4 karakter)</label>
+                                <input type="text" id="admin-new-password" minlength="4" required placeholder="Masukkan password baru"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-blue-900 text-white text-xs font-bold shadow-md transition">
+                            Simpan Akun Login
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card Pengaturan Rekening / E-Wallet ESSANET -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                    <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                            <i data-lucide="landmark" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Rekening & E-Wallet Pembayaran ESSANET</h3>
+                            <p class="text-xs text-slate-500">Info rekening di bawah ini akan otomatis dicantumkan setiap kali kamu mengirim tagihan WhatsApp ke klien.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="savePaymentSettings(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Bank / E-Wallet</label>
+                                <input type="text" id="pay-bank-input" required placeholder="Contoh: BCA / BRI / DANA"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor Rekening / HP</label>
+                                <input type="text" id="pay-number-input" required placeholder="Contoh: 8820 4519 20"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Atas Nama (Pemilik)</label>
+                                <input type="text" id="pay-holder-input" required placeholder="Contoh: ESSANET WiFi"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">E-Wallet Alternatif (Opsional)</label>
+                                <input type="text" id="pay-ewallet-input" placeholder="Contoh: DANA / GoPay: 0812 3456 7890"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tambahan di Pesan WA</label>
+                                <input type="text" id="pay-note-input" placeholder="Mohon kirim bukti transfer setelah bayar ya."
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+                            Simpan Info Rekening ESSANET
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card Koneksi Cloud Supabase -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                    <div class="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="database" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Sinkronisasi Cloud Supabase</h3>
+                                <p class="text-xs text-slate-500">Hubungkan Project URL & Anon Key Supabase di tiap perangkat agar data dan sandi admin tersinkron.</p>
+                            </div>
+                        </div>
+                        <span id="supabase-conn-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 shrink-0">
+                            Penyimpanan Lokal
+                        </span>
+                    </div>
+
+                    <form onsubmit="saveSupabaseConfig(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Supabase Project URL</label>
+                                <input type="url" id="sb-url-input" placeholder="https://xxxxxxxxxxxx.supabase.co"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Supabase Anon Public Key</label>
+                                <input type="password" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">
+                                Simpan & Sinkronkan Supabase
+                            </button>
+                            <button type="button" onclick="clearSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                Putuskan Koneksi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL TAMBAH / EDIT KLIEN                                             -->
+    <!-- ===================================================================== -->
+    <div id="client-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                <h3 id="modal-client-title" class="text-base font-extrabold text-slate-900">Tambah Klien Baru ESSANET</h3>
+                <button onclick="closeClientModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="client-form" onsubmit="saveClientForm(event)" class="space-y-4">
+                <input type="hidden" id="edit-mode-code">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Pelanggan</label>
+                        <input type="text" id="field-code" required placeholder="ESSA-005"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Klien</label>
+                        <input type="text" id="field-name" required placeholder="Nama pelanggan"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+                        <input type="text" id="field-wa" required placeholder="6281234567890"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Aktivasi</label>
+                        <input type="date" id="field-activation" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Pemasangan</label>
+                    <input type="text" id="field-address" placeholder="Blok / No. Rumah / RT RW"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan Paket WiFi</label>
+                        <select id="field-package-preset" onchange="applyPackagePreset()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="ESSANET Home 15 Mbps|130000">ESSANET Home 15 Mbps (Rp 130.000)</option>
+                            <option value="ESSANET Home 25 Mbps|175000" selected>ESSANET Home 25 Mbps (Rp 175.000)</option>
+                            <option value="ESSANET Fast 50 Mbps|230000">ESSANET Fast 50 Mbps (Rp 230.000)</option>
+                            <option value="ESSANET Pro 100 Mbps|320000">ESSANET Pro 100 Mbps (Rp 320.000)</option>
+                            <option value="CUSTOM|0">Paket Custom</option>
+                        </select>
+                        <input type="text" id="field-package-custom" placeholder="Nama paket custom"
+                            class="hidden mt-2 w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tarif Bulanan (Rp)</label>
+                        <input type="number" id="field-fee" required min="0"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama WiFi (SSID)</label>
+                        <input type="text" id="field-ssid" placeholder="ESSANET_Nama"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Sandi WiFi</label>
+                        <input type="text" id="field-wifipass" placeholder="sandiwifi123"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Tagihan Bulan Ini</label>
+                        <select id="field-billing" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="Belum Bayar">Belum Bayar</option>
+                            <option value="Lunas">Lunas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Koneksi</label>
+                        <select id="field-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="Online">Online</option>
+                            <option value="Isolir">Isolir</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeClientModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+                        Simpan Data Klien
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL IMPORT CSV                                                      -->
+    <!-- ===================================================================== -->
+    <div id="import-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">Import Data Klien (CSV)</h3>
+                <button onclick="closeImportModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">Format kolom: <code class="font-mono">code,name,wa,address,packageName,fee,ssid,wifiPass,activationDate,billingStatus,status</code></p>
+            <textarea id="csv-import-textarea" rows="6" placeholder="ESSA-005,Andi Wijaya,6281234567899,Blok D1 No. 4,ESSANET Home 25 Mbps,175000,ESSANET_Andi,andi12345,2026-12-01,Belum Bayar,Online"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+                <button type="button" onclick="processCSVImport()" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">Proses Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'essanet_crm_clients';
+        const PERIOD_KEY = 'essanet_active_period';
+        const PAYMENT_KEY = 'essanet_payment_info';
+        const ADMIN_CRED_KEY = 'essanet_admin_credentials';
+        const ADMIN_SESSION_KEY = 'essanet_admin_logged_in';
+        const SB_CONFIG_KEY = 'essanet_sb_config';
+
+        // Kredensial Admin (Default: admin / essanet123)
+        let adminCredentials = JSON.parse(localStorage.getItem(ADMIN_CRED_KEY)) || {
+            username: 'admin',
+            password: 'essanet123'
+        };
+
+        // Info Rekening Pembayaran ESSANET
+        let paymentInfo = JSON.parse(localStorage.getItem(PAYMENT_KEY)) || {
+            bank: 'BCA',
+            number: '8820 4519 20',
+            holder: 'ESSANET WiFi',
+            ewallet: 'DANA / GoPay: 0812 3456 7890',
+            note: 'Mohon kirim bukti transfer setelah pembayaran ya.'
+        };
+
+        // Konfigurasi Supabase
+        let sbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || {
+            url: '',
+            key: ''
+        };
+
+        function getCleanSbUrl() {
+            return String(sbConfig.url || '').trim().replace(/\/+$/, '');
+        }
+
+        function updateSupabaseStatusUI() {
+            const badge = document.getElementById('supabase-conn-badge');
+            if (!badge) return;
+            if (getCleanSbUrl() && sbConfig.key) {
+                badge.textContent = 'Terhubung Cloud';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 shrink-0';
+            } else {
+                badge.textContent = 'Penyimpanan Lokal';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 shrink-0';
+            }
+        }
+
+        // Ambil password admin terbaru dari tabel app_settings di Supabase
+        async function loadAdminCredentialsFromSupabase() {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key) return false;
+            try {
+                const res = await fetch(`${baseUrl}/rest/v1/app_settings?id=eq.main_admin&select=admin_password`, {
+                    headers: {
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`
+                    }
+                });
+                if (!res.ok) return false;
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows.length > 0 && rows[0].admin_password) {
+                    adminCredentials.password = String(rows[0].admin_password);
+                    localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify(adminCredentials));
+                    const passInput = document.getElementById('admin-new-password');
+                    if (passInput) passInput.value = adminCredentials.password;
+                    return true;
+                }
+                return false;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        // Simpan password admin baru ke tabel app_settings di Supabase
+        async function pushAdminPasswordToSupabase(newPassword) {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key) return false;
+            try {
+                const res = await fetch(`${baseUrl}/rest/v1/app_settings?on_conflict=id`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`,
+                        Prefer: 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify([{
+                        id: 'main_admin',
+                        admin_password: newPassword,
+                        updated_at: new Date().toISOString()
+                    }])
+                });
+                return res.ok;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        // Helper sinkronisasi data klien ke/dari Supabase
+        async function loadClientsFromSupabase() {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key) return false;
+            try {
+                const res = await fetch(`${baseUrl}/rest/v1/customers?select=*&order=customer_code.asc`, {
+                    headers: {
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`
+                    }
+                });
+                if (!res.ok) return false;
+                const rows = await res.json();
+                if (!Array.isArray(rows) || rows.length === 0) return false;
+
+                clients = rows.map(r => ({
+                    code: r.customer_code,
+                    name: r.full_name,
+                    wa: r.whatsapp || '628000000000',
+                    address: r.address || '',
+                    packageName: r.package_name || 'ESSANET Home 25 Mbps',
+                    fee: Number(r.monthly_fee || 0),
+                    ssid: r.wifi_ssid || '',
+                    wifiPass: r.wifi_password || '',
+                    activationDate: r.activation_date || new Date().toISOString().split('T')[0],
+                    billingStatus: r.billing_status || 'Belum Bayar',
+                    status: r.status || 'Online'
+                }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+                renderClientTable();
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function pushClientToSupabase(clientObj) {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key || !clientObj) return;
+            try {
+                const payload = [{
+                    customer_code: clientObj.code,
+                    full_name: clientObj.name,
+                    whatsapp: clientObj.wa,
+                    address: clientObj.address,
+                    package_name: clientObj.packageName,
+                    monthly_fee: Number(clientObj.fee || 0),
+                    activation_date: clientObj.activationDate,
+                    billing_status: clientObj.billingStatus,
+                    wifi_ssid: clientObj.ssid,
+                    wifi_password: clientObj.wifiPass,
+                    status: clientObj.status
+                }];
+
+                await fetch(`${baseUrl}/rest/v1/customers?on_conflict=customer_code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`,
+                        Prefer: 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                // Tetap aman di penyimpanan lokal jika koneksi terputus
+            }
+        }
+
+        // Helper Kalender & Siklus Tagihan Otomatis (Terbit Tgl 1, Jatuh Tempo Tgl 5)
+        function getBillingCycleInfo() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const day = now.getDate();
+
+            const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const monthNamesFull = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            const periodKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+            const periodLabel = `${monthNamesShort[month]} ${year}`;
+            const periodFullLabel = `${monthNamesFull[month]} ${year}`;
+            const todayFormatted = `${String(day).padStart(2, '0')} ${monthNamesShort[month]} ${year}`;
+            const dueDateFormatted = `05 ${monthNamesShort[month]} ${year}`;
+            const isPastDue = day > 5;
+            const daysLate = isPastDue ? day - 5 : 0;
+
+            return {
+                year,
+                month,
+                day,
+                periodKey,
+                periodLabel,
+                periodFullLabel,
+                todayFormatted,
+                dueDateFormatted,
+                isPastDue,
+                daysLate
+            };
+        }
+
+        // Data Awal Klien ESSANET
+        const DEFAULT_CLIENTS = [
+            {
+                code: 'ESSA-001',
+                name: 'Budi Santoso',
+                wa: '6281234567801',
+                address: 'Blok A1 No. 12',
+                packageName: 'ESSANET Fast 50 Mbps',
+                fee: 230000,
+                ssid: 'ESSANET_Budi',
+                wifiPass: 'budi54321',
+                activationDate: '2026-08-10',
+                billingStatus: 'Belum Bayar',
+                status: 'Online'
+            },
+            {
+                code: 'ESSA-002',
+                name: 'Siti Aminah',
+                wa: '6281234567802',
+                address: 'Blok B3 No. 05',
+                packageName: 'ESSANET Home 25 Mbps',
+                fee: 175000,
+                ssid: 'ESSANET_Siti',
+                wifiPass: 'aminah2026',
+                activationDate: '2026-09-02',
+                billingStatus: 'Lunas',
+                status: 'Online'
+            },
+            {
+                code: 'ESSA-003',
+                name: 'M Taufik Ramadhan',
+                wa: '6281234567803',
+                address: 'Blok C2 No. 19',
+                packageName: 'ESSANET Pro 100 Mbps',
+                fee: 320000,
+                ssid: 'ESSANET_Taufik',
+                wifiPass: 'taufik100mb',
+                activationDate: '2026-10-15',
+                billingStatus: 'Belum Bayar',
+                status: 'Online'
+            },
+            {
+                code: 'ESSA-004',
+                name: 'Rina Marlina',
+                wa: '6281234567804',
+                address: 'Gang Melati No. 08',
+                packageName: 'ESSANET Home 15 Mbps',
+                fee: 130000,
+                ssid: 'ESSANET_Rina',
+                wifiPass: 'rina12345',
+                activationDate: '2026-07-21',
+                billingStatus: 'Belum Bayar',
+                status: 'Isolir'
+            }
+        ];
+
+        let clients = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_CLIENTS;
+        let currentFilter = 'ALL';
+        let visiblePasswords = {};
+
+        let pwRequests = [
+            { id: 'REQ-01', code: 'ESSA-001', name: 'Budi Santoso', newSsid: 'ESSANET_Budi_5G', newPass: 'budi2027ok', time: 'Hari ini, 14:20', done: false }
+        ];
+        let supportTickets = [
+            { id: 'TKT-204', code: 'ESSA-003', name: 'M Taufik Ramadhan', issue: 'Lampu LOS berkedip merah sejak sore', time: 'Hari ini, 17:45', resolved: false }
+        ];
+
+        function checkMonthlyAutoReset() {
+            const cycle = getBillingCycleInfo();
+            const savedPeriod = localStorage.getItem(PERIOD_KEY);
+
+            if (!savedPeriod) {
+                localStorage.setItem(PERIOD_KEY, cycle.periodKey);
+                persistClients();
+            } else if (savedPeriod !== cycle.periodKey) {
+                triggerNewBillingCycle(false);
+            }
+        }
+
+        function triggerNewBillingCycle(isManual = false) {
+            const cycle = getBillingCycleInfo();
+            clients = clients.map(c => ({
+                ...c,
+                billingStatus: 'Belum Bayar'
+            }));
+            localStorage.setItem(PERIOD_KEY, cycle.periodKey);
+            persistClients();
+            renderClientTable();
+            if (isManual) {
+                showToast(`Siklus tagihan ${cycle.periodFullLabel} di-reset ke Belum Bayar!`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkMonthlyAutoReset();
+
+            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true') {
+                showDashboardShell();
+            }
+
+            const cycle = getBillingCycleInfo();
+            document.getElementById('header-today-badge').textContent = `Hari ini: ${cycle.todayFormatted}`;
+            document.getElementById('sidebar-period-badge').textContent = cycle.periodLabel;
+            document.getElementById('mobile-period-label').textContent = cycle.periodLabel;
+
+            document.getElementById('admin-new-username').value = adminCredentials.username;
+            document.getElementById('admin-new-password').value = adminCredentials.password;
+
+            document.getElementById('pay-bank-input').value = paymentInfo.bank;
+            document.getElementById('pay-number-input').value = paymentInfo.number;
+            document.getElementById('pay-holder-input').value = paymentInfo.holder;
+            document.getElementById('pay-ewallet-input').value = paymentInfo.ewallet;
+            document.getElementById('pay-note-input').value = paymentInfo.note;
+
+            document.getElementById('sb-url-input').value = sbConfig.url;
+            document.getElementById('sb-key-input').value = sbConfig.key;
+            updateSupabaseStatusUI();
+
+            if (getCleanSbUrl() && sbConfig.key) {
+                loadClientsFromSupabase();
+                loadAdminCredentialsFromSupabase();
+            }
+
+            renderClientTable();
+            renderTicketsAndRequests();
+            lucide.createIcons();
+        });
+
+        // =====================================================================
+        // NAVIGASI TAB
+        // =====================================================================
+        function switchTab(tabName) {
+            ['crm', 'tickets', 'settings'].forEach(name => {
+                document.getElementById(`tab-${name}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${name}`);
+                navBtn.className = 'nav-btn flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap transition';
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            activeNav.className = 'nav-btn flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-md shadow-blue-600/20 whitespace-nowrap transition';
+
+            const titles = {
+                crm: ['Daftar Klien WiFi ESSANET', 'Tagihan terbit otomatis setiap tanggal 1 & batas bayar tanggal 5 setiap bulan.'],
+                tickets: ['Tiket Gangguan & Request WiFi', 'Kelola permintaan ganti sandi WiFi dan laporan kendala pelanggan.'],
+                settings: ['Akun Admin & Pengaturan', 'Atur kredensial admin, rekening pembayaran, dan koneksi Supabase.']
+            };
+            document.getElementById('page-title').textContent = titles[tabName][0];
+            document.getElementById('page-subtitle').textContent = titles[tabName][1];
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // LOGIKA LOGIN & KEAMANAN ADMIN
+        // =====================================================================
+        function fillDefaultAdminLogin() {
+            document.getElementById('login-username').value = adminCredentials.username;
+            document.getElementById('login-password').value = adminCredentials.password;
+        }
+
+        function toggleLoginPassword() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('login-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+
+            if (getCleanSbUrl() && sbConfig.key) {
+                await loadAdminCredentialsFromSupabase();
+            }
+
+            if (user === adminCredentials.username && pass === adminCredentials.password) {
+                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                showDashboardShell();
+                showToast(`Selamat datang kembali, ${user}!`);
+            } else {
+                showToast('Username atau Password Admin salah!', 'error');
+            }
+        }
+
+        function showDashboardShell() {
+            document.getElementById('admin-login-view').classList.add('hidden');
+            const shell = document.getElementById('admin-app-shell');
+            shell.classList.remove('hidden');
+            shell.classList.add('flex');
+        }
+
+        function handleAdminLogout() {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            document.getElementById('admin-login-form').reset();
+            const shell = document.getElementById('admin-app-shell');
+            shell.classList.add('hidden');
+            shell.classList.remove('flex');
+            document.getElementById('admin-login-view').classList.remove('hidden');
+            showToast('Layar berhasil dikunci.', 'info');
+        }
+
+        async function saveAdminCredentials(e) {
+            e.preventDefault();
+            const newUsername = document.getElementById('admin-new-username').value.trim();
+            const newPassword = document.getElementById('admin-new-password').value.trim();
+
+            if (!newUsername || newPassword.length < 4) {
+                showToast('Username tidak boleh kosong & password minimal 4 karakter.', 'error');
+                return;
+            }
+
+            adminCredentials = { username: newUsername, password: newPassword };
+            localStorage.setItem(ADMIN_CRED_KEY, JSON.stringify(adminCredentials));
+
+            if (getCleanSbUrl() && sbConfig.key) {
+                const synced = await pushAdminPasswordToSupabase(newPassword);
+                if (synced) {
+                    showToast('Password tersimpan dan otomatis tersinkron ke Supabase!');
+                    return;
+                }
+            }
+
+            showToast('Username dan Password Admin ESSANET berhasil diperbarui di perangkat ini.');
+        }
+
+        function savePaymentSettings(e) {
+            e.preventDefault();
+            paymentInfo = {
+                bank: document.getElementById('pay-bank-input').value.trim(),
+                number: document.getElementById('pay-number-input').value.trim(),
+                holder: document.getElementById('pay-holder-input').value.trim(),
+                ewallet: document.getElementById('pay-ewallet-input').value.trim(),
+                note: document.getElementById('pay-note-input').value.trim()
+            };
+            localStorage.setItem(PAYMENT_KEY, JSON.stringify(paymentInfo));
+            showToast('Info rekening pembayaran ESSANET berhasil disimpan!');
+        }
+
+        async function saveSupabaseConfig(e) {
+            e.preventDefault();
+            sbConfig = {
+                url: document.getElementById('sb-url-input').value.trim(),
+                key: document.getElementById('sb-key-input').value.trim()
+            };
+            localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
+            updateSupabaseStatusUI();
+
+            if (getCleanSbUrl() && sbConfig.key) {
+                await loadAdminCredentialsFromSupabase();
+                await loadClientsFromSupabase();
+                showToast('Koneksi Supabase tersimpan dan data diperbarui!');
+            }
+        }
+
+        function clearSupabaseConfig() {
+            sbConfig = { url: '', key: '' };
+            localStorage.removeItem(SB_CONFIG_KEY);
+            document.getElementById('sb-url-input').value = '';
+            document.getElementById('sb-key-input').value = '';
+            updateSupabaseStatusUI();
+            showToast('Koneksi Supabase dilepas. Menggunakan penyimpanan lokal.', 'info');
+        }
+
+        function persistClients(targetClient = null) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+            if (targetClient) {
+                pushClientToSupabase(targetClient);
+            }
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-navy-900' : 'bg-emerald-600';
+            const icon = type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2';
+
+            toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =====================================================================
+        // RENDER TABEL KLIEN CRM & STATISTIK
+        // =====================================================================
+        function setClientFilter(filterKey) {
+            currentFilter = filterKey;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.className = 'filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+            const activeBtn = document.getElementById(`filter-${filterKey}`);
+            if (activeBtn) {
+                activeBtn.className = filterKey === 'OVERDUE'
+                    ? 'filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm transition'
+                    : 'filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-sm transition';
+            }
+            renderClientTable();
+        }
+
+        function renderClientTable() {
+            const cycle = getBillingCycleInfo();
+            const search = (document.getElementById('client-search-input')?.value || '').toLowerCase().trim();
+            const tbody = document.getElementById('crm-table-body');
+
+            let paidAmount = 0, paidCount = 0;
+            let unpaidAmount = 0, unpaidCount = 0;
+            let overdueAmount = 0, overdueCount = 0;
+            let onlineCount = 0, isolirCount = 0;
+
+            clients.forEach(c => {
+                if (c.status === 'Online') onlineCount++;
+                else isolirCount++;
+
+                if (c.billingStatus === 'Lunas') {
+                    paidAmount += Number(c.fee);
+                    paidCount++;
+                } else {
+                    unpaidAmount += Number(c.fee);
+                    unpaidCount++;
+                    if (cycle.isPastDue) {
+                        overdueAmount += Number(c.fee);
+                        overdueCount++;
+                    }
+                }
+            });
+
+            document.getElementById('stat-total-clients').textContent = `${clients.length} Klien`;
+            document.getElementById('stat-online-count').textContent = `${onlineCount} Online • ${isolirCount} Isolir`;
+            document.getElementById('stat-paid-amount').textContent = formatRupiah(paidAmount);
+            document.getElementById('stat-paid-count').textContent = `${paidCount} Klien lunas bulan ini`;
+            document.getElementById('stat-unpaid-amount').textContent = formatRupiah(unpaidAmount);
+            document.getElementById('stat-unpaid-count').textContent = `${unpaidCount} Klien belum bayar`;
+            document.getElementById('stat-overdue-count').textContent = `${overdueCount} Klien`;
+            document.getElementById('stat-overdue-amount').textContent = `${formatRupiah(overdueAmount)} menunggak`;
+
+            const filtered = clients.filter(c => {
+                const matchSearch = !search ||
+                    c.name.toLowerCase().includes(search) ||
+                    c.code.toLowerCase().includes(search) ||
+                    (c.address || '').toLowerCase().includes(search);
+
+                if (!matchSearch) return false;
+                if (currentFilter === 'PAID') return c.billingStatus === 'Lunas';
+                if (currentFilter === 'UNPAID') return c.billingStatus !== 'Lunas';
+                if (currentFilter === 'OVERDUE') return c.billingStatus !== 'Lunas' && cycle.isPastDue;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400">
+                            <p class="font-bold text-slate-600">Tidak ada data klien ditemukan</p>
+                            <p class="text-[11px] mt-1">Coba ubah filter atau klik tombol "+ Tambah Klien" untuk menambah pelanggan baru.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const isPaid = c.billingStatus === 'Lunas';
+                const isOverdue = !isPaid && cycle.isPastDue;
+                const isPassShown = !!visiblePasswords[c.code];
+
+                const billingBadge = isPaid
+                    ? `<button onclick="toggleBillingStatus('${c.code}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition" title="Klik untuk ubah status">✓ Lunas</button>`
+                    : isOverdue
+                        ? `<button onclick="toggleBillingStatus('${c.code}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition" title="Klik untuk tandai Lunas">🚨 Terlambat (${cycle.daysLate} hr)</button>`
+                        : `<button onclick="toggleBillingStatus('${c.code}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition" title="Klik untuk tandai Lunas">Belum Bayar</button>`;
+
+                const connBadge = c.status === 'Online'
+                    ? `<button onclick="toggleConnectionStatus('${c.code}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">● Online</button>`
+                    : `<button onclick="toggleConnectionStatus('${c.code}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">○ Isolir</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">${c.code}</span>
+                                <span class="font-bold text-slate-900">${c.name}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${c.address || '-'} • WA: ${c.wa}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-bold text-slate-800">${c.packageName}</p>
+                            <p class="text-[11px] font-semibold text-blue-700">${formatRupiah(c.fee)}/bln</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-semibold text-slate-700">${c.ssid || '-'}</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="font-mono text-[11px] text-slate-500">${isPassShown ? (c.wifiPass || '-') : '••••••••'}</span>
+                                <button onclick="toggleRowPassword('${c.code}')" class="text-slate-400 hover:text-blue-600" title="Intip Sandi">
+                                    <i data-lucide="${isPassShown ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-bold text-slate-800">Jatuh Tempo: ${cycle.dueDateFormatted}</p>
+                            <p class="text-[11px] text-slate-400">Aktivasi: ${c.activationDate || '-'}</p>
+                        </td>
+                        <td class="py-3.5 px-4">${billingBadge}</td>
+                        <td class="py-3.5 px-4">${connBadge}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="sendWhatsAppInvoice('${c.code}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition" title="Kirim Tagihan WhatsApp">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>Kirim WA</span>
+                                </button>
+                                <button onclick="openClientModal('${c.code}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 transition" title="Edit Klien">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteClient('${c.code}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition" title="Hapus Klien">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleRowPassword(code) {
+            visiblePasswords[code] = !visiblePasswords[code];
+            renderClientTable();
+        }
+
+        function toggleBillingStatus(code) {
+            const idx = clients.findIndex(c => c.code === code);
+            if (idx === -1) return;
+            clients[idx].billingStatus = clients[idx].billingStatus === 'Lunas' ? 'Belum Bayar' : 'Lunas';
+            persistClients(clients[idx]);
+            renderClientTable();
+            showToast(`Status tagihan ${clients[idx].name} diubah menjadi ${clients[idx].billingStatus}.`);
+        }
+
+        function toggleConnectionStatus(code) {
+            const idx = clients.findIndex(c => c.code === code);
+            if (idx === -1) return;
+            clients[idx].status = clients[idx].status === 'Online' ? 'Isolir' : 'Online';
+            persistClients(clients[idx]);
+            renderClientTable();
+            showToast(`Koneksi ${clients[idx].name} diatur ke ${clients[idx].status}.`, 'info');
+        }
+
+        function sendWhatsAppInvoice(code) {
+            const client = clients.find(c => c.code === code);
+            if (!client) return;
+
+            const cycle = getBillingCycleInfo();
+            const isOverdue = client.billingStatus !== 'Lunas' && cycle.isPastDue;
+            const statusText = client.billingStatus === 'Lunas'
+                ? 'LUNAS'
+                : isOverdue
+                    ? `TERLAMBAT (${cycle.daysLate} hari melewati Tgl 5)`
+                    : 'BELUM BAYAR';
+
+            const ewalletLine = paymentInfo.ewallet ? `\n• *E-Wallet:* ${paymentInfo.ewallet}` : '';
+            const msg =
+`Halo Kak *${client.name}*,
+Berikut informasi tagihan layanan WiFi *ESSANET* periode *${cycle.periodFullLabel}*:
+
+- *ID Pelanggan:* ${client.code}
+- *Paket:* ${client.packageName}
+- *Nominal Tagihan:* ${formatRupiah(client.fee)}
+- *Jatuh Tempo:* ${cycle.dueDateFormatted}
+- *Status:* ${statusText}
+
+*Pembayaran dapat ditransfer ke:*
+- *${paymentInfo.bank}:* ${paymentInfo.number} (a.n. ${paymentInfo.holder})${ewalletLine}
+
+${paymentInfo.note}
+Terima kasih telah berlangganan *ESSANET*!`;
+
+            const cleanWa = String(client.wa || '').replace(/\D/g, '');
+            window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // =====================================================================
+        // MODAL TAMBAH / EDIT & HAPUS KLIEN
+        // =====================================================================
+        function openClientModal(editCode = null) {
+            const modal = document.getElementById('client-modal');
+            const form = document.getElementById('client-form');
+            form.reset();
+
+            if (editCode) {
+                const c = clients.find(item => item.code === editCode);
+                if (!c) return;
+                document.getElementById('modal-client-title').textContent = `Edit Data Klien (${c.code})`;
+                document.getElementById('edit-mode-code').value = c.code;
+                document.getElementById('field-code').value = c.code;
+                document.getElementById('field-code').readOnly = true;
+                document.getElementById('field-name').value = c.name;
+                document.getElementById('field-wa').value = c.wa;
+                document.getElementById('field-address').value = c.address || '';
+                document.getElementById('field-package-preset').value = 'CUSTOM';
+                document.getElementById('field-package-custom').classList.remove('hidden');
+                document.getElementById('field-package-custom').value = c.packageName;
+                document.getElementById('field-fee').value = c.fee;
+                document.getElementById('field-ssid').value = c.ssid || '';
+                document.getElementById('field-wifipass').value = c.wifiPass || '';
+                document.getElementById('field-activation').value = c.activationDate || new Date().toISOString().split('T')[0];
+                document.getElementById('field-billing').value = c.billingStatus;
+                document.getElementById('field-status').value = c.status;
+            } else {
+                const nextNum = String(clients.length + 1).padStart(3, '0');
+                document.getElementById('modal-client-title').textContent = 'Tambah Klien Baru ESSANET';
+                document.getElementById('edit-mode-code').value = '';
+                document.getElementById('field-code').value = `ESSA-${nextNum}`;
+                document.getElementById('field-code').readOnly = false;
+                document.getElementById('field-package-custom').classList.add('hidden');
+                document.getElementById('field-activation').value = new Date().toISOString().split('T')[0];
+                applyPackagePreset();
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeClientModal() {
+            document.getElementById('client-modal').classList.add('hidden');
+        }
+
+        function applyPackagePreset() {
+            const val = document.getElementById('field-package-preset').value;
+            const customInput = document.getElementById('field-package-custom');
+            if (val === 'CUSTOM') {
+                customInput.classList.remove('hidden');
+            } else {
+                customInput.classList.add('hidden');
+                const [, fee] = val.split('|');
+                document.getElementById('field-fee').value = fee;
+            }
+        }
+
+        function saveClientForm(e) {
+            e.preventDefault();
+            const editCode = document.getElementById('edit-mode-code').value;
+            const code = document.getElementById('field-code').value.trim().toUpperCase();
+            const presetVal = document.getElementById('field-package-preset').value;
+            const packageName = presetVal === 'CUSTOM'
+                ? (document.getElementById('field-package-custom').value.trim() || 'Paket Custom')
+                : presetVal.split('|')[0];
+
+            const newData = {
+                code,
+                name: document.getElementById('field-name').value.trim(),
+                wa: document.getElementById('field-wa').value.trim().replace(/\D/g, ''),
+                address: document.getElementById('field-address').value.trim(),
+                packageName,
+                fee: Number(document.getElementById('field-fee').value || 0),
+                ssid: document.getElementById('field-ssid').value.trim(),
+                wifiPass: document.getElementById('field-wifipass').value.trim(),
+                activationDate: document.getElementById('field-activation').value,
+                billingStatus: document.getElementById('field-billing').value,
+                status: document.getElementById('field-status').value
+            };
+
+            if (editCode) {
+                const idx = clients.findIndex(c => c.code === editCode);
+                if (idx !== -1) clients[idx] = newData;
+                showToast(`Data klien ${newData.name} berhasil diperbarui!`);
+            } else {
+                if (clients.some(c => c.code === code)) {
+                    showToast(`Kode klien ${code} sudah digunakan!`, 'error');
+                    return;
+                }
+                clients.unshift(newData);
+                showToast(`Klien baru ${newData.name} berhasil ditambahkan!`);
+            }
+
+            persistClients(newData);
+            closeClientModal();
+            renderClientTable();
+        }
+
+        function deleteClient(code) {
+            const idx = clients.findIndex(c => c.code === code);
+            if (idx === -1) return;
+            const name = clients[idx].name;
+            clients.splice(idx, 1);
+            persistClients();
+            renderClientTable();
+            showToast(`Klien ${name} dihapus dari daftar lokal.`, 'info');
+        }
+
+        // =====================================================================
+        // EXPORT & IMPORT CSV
+        // =====================================================================
+        function exportClientsCSV() {
+            const headers = ['code', 'name', 'wa', 'address', 'packageName', 'fee', 'ssid', 'wifiPass', 'activationDate', 'billingStatus', 'status'];
+            const rows = clients.map(c => headers.map(h => `"${String(c[h] ?? '').replace(/"/g, '""')}"`).join(','));
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `essanet-clients-${getBillingCycleInfo().periodKey}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV klien berhasil diunduh!');
+        }
+
+        function openImportModal() {
+            document.getElementById('import-modal').classList.remove('hidden');
+        }
+
+        function closeImportModal() {
+            document.getElementById('import-modal').classList.add('hidden');
+        }
+
+        function processCSVImport() {
+            const raw = document.getElementById('csv-import-textarea').value.trim();
+            if (!raw) {
+                showToast('Tempelkan data CSV terlebih dahulu.', 'error');
+                return;
+            }
+            const lines = raw.split(/\r?\n/).filter(Boolean);
+            let added = 0;
+
+            lines.forEach(line => {
+                const cols = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+                if (!cols[0] || cols[0].toLowerCase() === 'code') return;
+                const item = {
+                    code: cols[0].toUpperCase(),
+                    name: cols[1] || 'Pelanggan Baru',
+                    wa: (cols[2] || '628000000000').replace(/\D/g, ''),
+                    address: cols[3] || '',
+                    packageName: cols[4] || 'ESSANET Home 25 Mbps',
+                    fee: Number(cols[5] || 175000),
+                    ssid: cols[6] || '',
+                    wifiPass: cols[7] || '',
+                    activationDate: cols[8] || new Date().toISOString().split('T')[0],
+                    billingStatus: cols[9] === 'Lunas' ? 'Lunas' : 'Belum Bayar',
+                    status: cols[10] === 'Isolir' ? 'Isolir' : 'Online'
+                };
+                const existingIdx = clients.findIndex(c => c.code === item.code);
+                if (existingIdx !== -1) clients[existingIdx] = item;
+                else clients.unshift(item);
+                pushClientToSupabase(item);
+                added++;
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+            closeImportModal();
+            renderClientTable();
+            showToast(`${added} data klien berhasil diimport!`);
+        }
+
+        // =====================================================================
+        // RENDER TIKET & REQUEST GANTI SANDI
+        // =====================================================================
+        function renderTicketsAndRequests() {
+            const pwContainer = document.getElementById('admin-pw-requests-list');
+            const tktContainer = document.getElementById('admin-tickets-list');
+
+            const pendingPw = pwRequests.filter(r => !r.done).length;
+            const openTkt = supportTickets.filter(t => !t.resolved).length;
+            const badge = document.getElementById('ticket-badge-count');
+            if (badge) badge.textContent = String(pendingPw + openTkt);
+
+            pwContainer.innerHTML = pwRequests.map(r => `
+                <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">${r.name} <span class="text-slate-400 font-mono">(${r.code})</span></p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">SSID: <strong>${r.newSsid}</strong> • Sandi: <code class="font-mono">${r.newPass}</code></p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">${r.time}</p>
+                    </div>
+                    ${r.done
+                        ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">Selesai</span>`
+                        : `<button onclick="applyPwRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold shrink-0">Terapkan & Selesai</button>`
+                    }
+                </div>
+            `).join('');
+
+            tktContainer.innerHTML = supportTickets.map(t => `
+                <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">${t.name} <span class="text-slate-400 font-mono">(${t.code})</span></p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${t.issue}</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">${t.time}</p>
+                    </div>
+                    ${t.resolved
+                        ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">Selesai</span>`
+                        : `<button onclick="resolveTicket('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">Tandai Selesai</button>`
+                    }
+                </div>
+            `).join('');
+        }
+
+        function applyPwRequest(id) {
+            const req = pwRequests.find(r => r.id === id);
+            if (!req) return;
+            const client = clients.find(c => c.code === req.code);
+            if (client) {
+                client.ssid = req.newSsid;
+                client.wifiPass = req.newPass;
+                persistClients(client);
+            }
+            req.done = true;
+            renderClientTable();
+            renderTicketsAndRequests();
+            showToast(`SSID & sandi WiFi ${req.name} diperbarui.`);
+        }
+
+        function resolveTicket(id) {
+            const tkt = supportTickets.find(t => t.id === id);
+            if (!tkt) return;
+            tkt.resolved = true;
+            renderTicketsAndRequests();
+            showToast(`Tiket ${tkt.id} ditandai selesai.`);
+        }
+    </script>
+</body>
+</html>
