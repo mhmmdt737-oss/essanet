@@ -744,38 +744,51 @@ let sbConfig = {
             }
         }
 
-        async function pushClientToSupabase(clientObj) {
-            const baseUrl = getCleanSbUrl();
-            if (!baseUrl || !sbConfig.key || !clientObj) return;
-            try {
-                const payload = [{
-                    customer_code: clientObj.code,
-                    full_name: clientObj.name,
-                    whatsapp: clientObj.wa,
-                    address: clientObj.address,
-                    package_name: clientObj.packageName,
-                    monthly_fee: Number(clientObj.fee || 0),
-                    activation_date: clientObj.activationDate,
-                    billing_status: clientObj.billingStatus,
-                    wifi_ssid: clientObj.ssid,
-                    wifi_password: clientObj.wifiPass,
-                    status: clientObj.status
-                }];
+        
+async function pushClientToSupabase(clientObj) {
+    const baseUrl = getCleanSbUrl();
 
-                await fetch(`${baseUrl}/rest/v1/customers?on_conflict=customer_code`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        apikey: sbConfig.key,
-                        Authorization: `Bearer ${sbConfig.key}`,
-                        Prefer: 'resolution=merge-duplicates,return=minimal'
-                    },
-                    body: JSON.stringify(payload)
-                });
-            } catch (err) {
-                // Tetap aman di penyimpanan lokal jika koneksi terputus
-            }
+    if (!baseUrl || !sbConfig.key || !clientObj) return false;
+
+    try {
+        const payload = [{
+            customer_code: clientObj.code,
+            full_name: clientObj.name,
+            whatsapp: clientObj.wa,
+            address: clientObj.address,
+            package_name: clientObj.packageName,
+            monthly_fee: Number(clientObj.fee || 0),
+            activation_date: clientObj.activationDate,
+            billing_status: clientObj.billingStatus,
+            wifi_ssid: clientObj.ssid,
+            wifi_password: clientObj.wifiPass,
+            status: clientObj.status
+        }];
+
+        const res = await fetch(`${baseUrl}/rest/v1/customers?on_conflict=customer_code`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                apikey: sbConfig.key,
+                Authorization: `Bearer ${sbConfig.key}`,
+                Prefer: 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+            console.error('Supabase error:', await res.text());
+            return false;
         }
+
+        return true;
+
+    } catch (err) {
+        console.error('Supabase connection error:', err);
+        return false;
+    }
+}
+
 
         // Helper Kalender & Siklus Tagihan Otomatis (Terbit Tgl 1, Jatuh Tempo Tgl 5)
         function getBillingCycleInfo() {
@@ -876,34 +889,62 @@ let sbConfig = {
             { id: 'TKT-204', code: 'ESSA-003', name: 'M Taufik Ramadhan', issue: 'Lampu LOS berkedip merah sejak sore', time: 'Hari ini, 17:45', resolved: false }
         ];
 
-        function checkMonthlyAutoReset() {
-            const cycle = getBillingCycleInfo();
-            const savedPeriod = localStorage.getItem(PERIOD_KEY);
+async function checkMonthlyAutoReset() {
+    const cycle = getBillingCycleInfo();
+    const savedPeriod = localStorage.getItem(PERIOD_KEY);
 
-            if (!savedPeriod) {
-                localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-                persistClients();
-            } else if (savedPeriod !== cycle.periodKey) {
-                triggerNewBillingCycle(false);
+    if (!savedPeriod) {
+        localStorage.setItem(PERIOD_KEY, cycle.periodKey);
+        persistClients();
+    } else if (savedPeriod !== cycle.periodKey) {
+        await triggerNewBillingCycle(false);
+    }
+}
+
+
+        
+async function triggerNewBillingCycle(isManual = false) {
+    const cycle = getBillingCycleInfo();
+
+    const updatedClients = clients.map(c => ({
+        ...c,
+        billingStatus: 'Belum Bayar'
+    }));
+
+    const baseUrl = getCleanSbUrl();
+
+    if (!baseUrl || !sbConfig.key) {
+        showToast('Koneksi Cloud belum tersedia. Reset dibatalkan.', 'error');
+        return;
+    }
+
+    try {
+        for (const client of updatedClients) {
+            const success = await pushClientToSupabase(client);
+
+            if (success === false) {
+                throw new Error(`Gagal menyimpan pelanggan ${client.code}`);
             }
         }
 
-        function triggerNewBillingCycle(isManual = false) {
-            const cycle = getBillingCycleInfo();
-            clients = clients.map(c => ({
-                ...c,
-                billingStatus: 'Belum Bayar'
-            }));
-            localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-            persistClients();
-            renderClientTable();
-            if (isManual) {
-                showToast(`Siklus tagihan ${cycle.periodFullLabel} di-reset ke Belum Bayar!`);
-            }
-        }
+        clients = updatedClients;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+        localStorage.setItem(PERIOD_KEY, cycle.periodKey);
 
-        document.addEventListener('DOMContentLoaded', () => {
-            checkMonthlyAutoReset();
+        renderClientTable();
+
+        if (isManual) {
+            showToast(`Siklus tagihan ${cycle.periodFullLabel} berhasil di-reset dan disinkronkan ke Cloud!`);
+        }
+    } catch (err) {
+        console.error('Reset tagihan gagal:', err);
+        showToast('Reset gagal dikirim ke Cloud. Silakan coba lagi.', 'error');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    
+        
 
             if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true') {
                 showDashboardShell();
@@ -927,10 +968,16 @@ let sbConfig = {
             document.getElementById('sb-key-input').value = sbConfig.key;
             updateSupabaseStatusUI();
 
-            if (getCleanSbUrl() && sbConfig.key) {
-                loadClientsFromSupabase();
-                loadAdminCredentialsFromSupabase();
-            }
+           if (getCleanSbUrl() && sbConfig.key) {
+    const cloudLoaded = await loadClientsFromSupabase();
+    await loadAdminCredentialsFromSupabase();
+
+    if (cloudLoaded) {
+        await checkMonthlyAutoReset();
+    } else {
+        showToast('Data Cloud gagal dimuat. Reset otomatis dilewati.', 'error');
+    }
+}
 
             renderClientTable();
             renderTicketsAndRequests();
