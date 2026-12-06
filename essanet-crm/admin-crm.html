@@ -635,11 +635,12 @@
         };
 
         // Konfigurasi Supabase
-        let sbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || {
-            url: '',
-            key: ''
-        };
+       const savedSbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY));
 
+let sbConfig = {
+    url: savedSbConfig?.url || DEFAULT_SB_CONFIG.url,
+    key: savedSbConfig?.key || DEFAULT_SB_CONFIG.key
+};
         function getCleanSbUrl() {
             return String(sbConfig.url || '').trim().replace(/\/+$/, '');
         }
