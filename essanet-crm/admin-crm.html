@@ -1404,15 +1404,51 @@ Terima kasih telah berlangganan *ESSANET*!`;
             renderClientTable();
         }
 
-        function deleteClient(code) {
-            const idx = clients.findIndex(c => c.code === code);
-            if (idx === -1) return;
-            const name = clients[idx].name;
-            clients.splice(idx, 1);
-            persistClients();
-            renderClientTable();
-            showToast(`Klien ${name} dihapus dari daftar lokal.`, 'info');
+async function deleteClient(code) {
+    const idx = clients.findIndex(c => c.code === code);
+    if (idx === -1) return;
+
+    const name = clients[idx].name;
+    const baseUrl = getCleanSbUrl();
+
+    if (!baseUrl || !sbConfig.key) {
+        showToast('Koneksi Cloud belum tersedia. Klien tidak dihapus.', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch(
+            `${baseUrl}/rest/v1/customers?customer_code=eq.${encodeURIComponent(code)}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`,
+                    Prefer: 'return=minimal'
+                }
+            }
+        );
+
+        if (!res.ok) {
+            const errorText = await res.text();
+            console.error('Gagal menghapus dari Supabase:', errorText);
+            showToast('Gagal menghapus dari Cloud. Data lokal aman.', 'error');
+            return;
         }
+
+        clients.splice(idx, 1);
+        persistClients();
+        renderClientTable();
+
+        showToast(`Klien ${name} berhasil dihapus dari Cloud.`, 'success');
+
+    } catch (err) {
+        console.error('Koneksi Supabase gagal:', err);
+        showToast('Koneksi Cloud bermasalah. Klien tidak dihapus.', 'error');
+    }
+}
+
+        
 
         // =====================================================================
         // EXPORT & IMPORT CSV
