@@ -615,7 +615,10 @@
         const ADMIN_CRED_KEY = 'essanet_admin_credentials';
         const ADMIN_SESSION_KEY = 'essanet_admin_logged_in';
         const SB_CONFIG_KEY = 'essanet_sb_config';
-
+    const DEFAULT_SB_CONFIG = {
+        url: 'https://ypgywvxorptrcdvwlgxd.supabase.co',
+        key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZ3l3dnhvcnB0cmNkdndsZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NjM3NzUsImV4cCI6MjExMjEzOTc3NX0.8cNecElb5Avdz0r2ahhdeUDxgMnn8SKuaN6Cyt_0KMc'
+    };
         // Kredensial Admin (Default: admin / essanet123)
         let adminCredentials = JSON.parse(localStorage.getItem(ADMIN_CRED_KEY)) || {
             username: 'admin',
