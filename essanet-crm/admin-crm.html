@@ -685,6 +685,70 @@ let sbConfig = {
 
         // Simpan password admin baru ke tabel app_settings di Supabase
         async function pushAdminPasswordToSupabase(newPassword) {
+            
+// Membaca periode tagihan dari Supabase
+
+async function loadBillingPeriodFromSupabase() {
+    const baseUrl = getCleanSbUrl();
+    if (!baseUrl || !sbConfig.key) return false;
+
+    try {
+        const res = await fetch(
+            `${baseUrl}/rest/v1/app_settings?id=eq.main_admin&select=billing_period`,
+            {
+                headers: {
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`
+                }
+            }
+        );
+
+        if (!res.ok) return false;
+
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) return false;
+
+        return rows[0].billing_period;
+
+    } catch (err) {
+        console.error('Gagal membaca periode Cloud:', err);
+        return false;
+    }
+}
+
+
+// Menyimpan periode tagihan ke Supabase
+async function saveBillingPeriodToSupabase(periodKey) {
+    const baseUrl = getCleanSbUrl();
+    if (!baseUrl || !sbConfig.key) return false;
+
+    try {
+        const res = await fetch(
+            `${baseUrl}/rest/v1/app_settings?id=eq.main_admin`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`,
+                    Prefer: 'return=minimal'
+                },
+                body: JSON.stringify({
+                    billing_period: periodKey,
+                    updated_at: new Date().toISOString()
+                })
+            }
+        );
+
+        return res.ok;
+
+    } catch (err) {
+        console.error('Gagal menyimpan periode Cloud:', err);
+        return false;
+    }
+}
+
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key) return false;
             try {
@@ -745,6 +809,36 @@ let sbConfig = {
         }
 
         
+
+// Simpan password admin baru ke Supabase
+async function pushAdminPasswordToSupabase(newPassword) {
+    const baseUrl = getCleanSbUrl();
+    if (!baseUrl || !sbConfig.key) return false;
+
+    try {
+        const res = await fetch(`${baseUrl}/rest/v1/app_settings?on_conflict=id`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                apikey: sbConfig.key,
+                Authorization: `Bearer ${sbConfig.key}`,
+                Prefer: 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify([{
+                id: 'main_admin',
+                admin_password: newPassword,
+                updated_at: new Date().toISOString()
+            }])
+        });
+
+        return res.ok;
+    } catch (err) {
+        console.error('Gagal menyimpan password admin:', err);
+        return false;
+    }
+}
+
+// Sinkronisasi data pelanggan ke Supabase
 async function pushClientToSupabase(clientObj) {
     const baseUrl = getCleanSbUrl();
 
@@ -788,6 +882,7 @@ async function pushClientToSupabase(clientObj) {
         return false;
     }
 }
+
 
 
         // Helper Kalender & Siklus Tagihan Otomatis (Terbit Tgl 1, Jatuh Tempo Tgl 5)
@@ -889,28 +984,41 @@ async function pushClientToSupabase(clientObj) {
             { id: 'TKT-204', code: 'ESSA-003', name: 'M Taufik Ramadhan', issue: 'Lampu LOS berkedip merah sejak sore', time: 'Hari ini, 17:45', resolved: false }
         ];
 
+
 async function checkMonthlyAutoReset() {
     const cycle = getBillingCycleInfo();
-    const savedPeriod = localStorage.getItem(PERIOD_KEY);
 
-    if (!savedPeriod) {
+    const cloudPeriod = await loadBillingPeriodFromSupabase();
+if (cloudPeriod === false) {
+    showToast('Gagal membaca periode tagihan Cloud.', 'error');
+    return;
+}
+    if (cloudPeriod === null) {
+        const saved = await saveBillingPeriodToSupabase(cycle.periodKey);
+
+        if (!saved) {
+            showToast('Gagal mengatur periode tagihan Cloud.', 'error');
+            return;
+        }
+
         localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-        persistClients();
-    } else if (savedPeriod !== cycle.periodKey) {
+        return;
+    }
+
+    if (cloudPeriod !== cycle.periodKey) {
         await triggerNewBillingCycle(false);
+    } else {
+        localStorage.setItem(PERIOD_KEY, cycle.periodKey);
     }
 }
 
 
+
         
+
+
 async function triggerNewBillingCycle(isManual = false) {
     const cycle = getBillingCycleInfo();
-
-    const updatedClients = clients.map(c => ({
-        ...c,
-        billingStatus: 'Belum Bayar'
-    }));
-
     const baseUrl = getCleanSbUrl();
 
     if (!baseUrl || !sbConfig.key) {
@@ -919,26 +1027,50 @@ async function triggerNewBillingCycle(isManual = false) {
     }
 
     try {
-        for (const client of updatedClients) {
-            const success = await pushClientToSupabase(client);
-
-            if (success === false) {
-                throw new Error(`Gagal menyimpan pelanggan ${client.code}`);
+        const res = await fetch(
+            `${baseUrl}/rest/v1/rpc/reset_monthly_billing`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`
+                },
+                body: JSON.stringify({
+                    p_period: cycle.periodKey
+                })
             }
+        );
+
+        if (!res.ok) {
+            console.error('Reset Cloud gagal:', await res.text());
+            showToast('Reset tagihan gagal di Cloud.', 'error');
+            return;
         }
 
-        clients = updatedClients;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+        const didReset = await res.json();
+
+        const cloudLoaded = await loadClientsFromSupabase();
+
+        if (!cloudLoaded) {
+            showToast('Reset diproses, tetapi data pelanggan gagal dimuat ulang.', 'error');
+            return;
+        }
+
         localStorage.setItem(PERIOD_KEY, cycle.periodKey);
 
-        renderClientTable();
-
         if (isManual) {
-            showToast(`Siklus tagihan ${cycle.periodFullLabel} berhasil di-reset dan disinkronkan ke Cloud!`);
+            showToast(
+                didReset
+                    ? `Tagihan ${cycle.periodFullLabel} berhasil di-reset!`
+                    : 'Periode ini sudah pernah diproses.',
+                'success'
+            );
         }
+
     } catch (err) {
         console.error('Reset tagihan gagal:', err);
-        showToast('Reset gagal dikirim ke Cloud. Silakan coba lagi.', 'error');
+        showToast('Koneksi Cloud bermasalah. Reset dibatalkan.', 'error');
     }
 }
 
