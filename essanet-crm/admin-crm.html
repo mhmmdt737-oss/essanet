@@ -1169,23 +1169,29 @@ document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
         }
 
-        async function handleAdminLogin(e) {
-            e.preventDefault();
-            const user = document.getElementById('login-username').value.trim();
-            const pass = document.getElementById('login-password').value.trim();
+        
+async function handleAdminLogin(e) {
+    e.preventDefault();
 
-            if (getCleanSbUrl() && sbConfig.key) {
-                await loadAdminCredentialsFromSupabase();
-            }
+    const user = document.getElementById('login-username').value.trim();
+    const pass = document.getElementById('login-password').value.trim();
 
-            if (user === adminCredentials.username && pass === adminCredentials.password) {
-                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
-                showDashboardShell();
-                showToast(`Selamat datang kembali, ${user}!`);
-            } else {
-                showToast('Username atau Password Admin salah!', 'error');
-            }
-        }
+    if (getCleanSbUrl() && sbConfig.key) {
+        await Promise.race([
+            loadAdminCredentialsFromSupabase(),
+            new Promise(resolve => setTimeout(resolve, 5000))
+        ]);
+    }
+
+    if (user === adminCredentials.username && pass === adminCredentials.password) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+        showDashboardShell();
+        showToast(`Selamat datang kembali, ${user}!`);
+    } else {
+        showToast('Username atau Password Admin salah!', 'error');
+    }
+}
+
 
         function showDashboardShell() {
             document.getElementById('admin-login-view').classList.add('hidden');
