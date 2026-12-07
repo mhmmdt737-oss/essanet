@@ -1351,7 +1351,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const matchSearch = !search ||
                     c.name.toLowerCase().includes(search) ||
                     c.code.toLowerCase().includes(search) ||
-                    (c.address || '').toLowerCase().includes(search);
+                    (c.address || '').toLowerCase().includes(search) ||
+(c.village || '').toLowerCase().includes(search);
 
                 if (!matchSearch) return false;
                 if (currentFilter === 'PAID') return c.billingStatus === 'Lunas';
@@ -1363,7 +1364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="py-10 text-center text-slate-400">
+                        <td colspan="8" class="py-10 text-center text-slate-400">
                             <p class="font-bold text-slate-600">Tidak ada data klien ditemukan</p>
                             <p class="text-[11px] mt-1">Coba ubah filter atau klik tombol "+ Tambah Klien" untuk menambah pelanggan baru.</p>
                         </td>
@@ -1395,11 +1396,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                                 <span class="font-bold text-slate-900">${c.name}</span>
                             </div>
                             <p class="text-[11px] text-slate-400 mt-0.5">${c.address || '-'} • WA: ${c.wa}</p>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            <p class="font-bold text-slate-800">${c.packageName}</p>
-                            <p class="text-[11px] font-semibold text-blue-700">${formatRupiah(c.fee)}/bln</p>
-                        </td>
+                            </td>
+<td class="py-3.5 px-4">
+    <p class="font-semibold text-slate-700">${c.village || '-'}</p>
+</td>
+<td class="py-3.5 px-4">
+    <p class="font-bold text-slate-800">${c.packageName}</p>
+    <p class="text-[11px] font-semibold text-blue-700">${formatRupiah(c.fee)}/bln</p>
+</td>
                         <td class="py-3.5 px-4">
                             <p class="font-semibold text-slate-700">${c.ssid || '-'}</p>
                             <div class="flex items-center gap-1.5 mt-0.5">
