@@ -792,6 +792,48 @@
                 return false;
             }
         }
+
+        async function loadSupportTicketsFromSupabase() {
+    const baseUrl = getCleanSbUrl();
+    if (!baseUrl || !sbConfig.key) return false;
+
+    try {
+        const res = await fetch(
+            `${baseUrl}/rest/v1/support_tickets?select=*&order=created_at.desc`,
+            {
+                headers: {
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`
+                }
+            }
+        );
+
+        if (!res.ok) {
+            console.error('Gagal memuat tiket:', await res.text());
+            return false;
+        }
+
+        const rows = await res.json();
+
+        supportTickets = rows.map(t => ({
+            id: t.id,
+            code: t.customer_code,
+            name: t.customer_name,
+            issue: t.issue,
+            time: t.created_at
+                ? new Date(t.created_at).toLocaleString('id-ID')
+                : '-',
+            resolved: t.status !== 'Open'
+        }));
+
+        renderTicketsAndRequests();
+        return true;
+
+    } catch (err) {
+        console.error('Error tiket:', err);
+        return false;
+    }
+}
         async function pushClientToSupabase(clientObj) {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key || !clientObj) return;
@@ -922,9 +964,7 @@
         let pwRequests = [
             { id: 'REQ-01', code: 'ESSA-001', name: 'Budi Santoso', newSsid: 'ESSANET_Budi_5G', newPass: 'budi2027ok', time: 'Hari ini, 14:20', done: false }
         ];
-        let supportTickets = [
-            { id: 'TKT-204', code: 'ESSA-003', name: 'M Taufik Ramadhan', issue: 'Lampu LOS berkedip merah sejak sore', time: 'Hari ini, 17:45', resolved: false }
-        ];
+        let supportTickets = [];
 
         function checkMonthlyAutoReset() {
             const cycle = getBillingCycleInfo();
@@ -981,6 +1021,7 @@
     loadClientsFromSupabase();
     loadAdminCredentialsFromSupabase();
     loadWifiRequestsFromSupabase();
+    loadSupportTicketsFromSupabase();
 }
             renderClientTable();
             renderTicketsAndRequests();
@@ -1647,13 +1688,53 @@ Terima kasih telah berlangganan *ESSANET*!`;
         showToast(err.message);
     }
 }
-        function resolveTicket(id) {
-            const tkt = supportTickets.find(t => t.id === id);
-            if (!tkt) return;
-            tkt.resolved = true;
-            renderTicketsAndRequests();
-            showToast(`Tiket ${tkt.id} ditandai selesai.`);
+        async function resolveTicket(id) {
+    const tkt = supportTickets.find(t => String(t.id) === String(id));
+    if (!tkt || tkt.resolved) return;
+
+    const baseUrl = getCleanSbUrl();
+
+    if (!baseUrl || !sbConfig.key) {
+        showToast('Supabase belum terhubung!');
+        return;
+    }
+
+    try {
+        const res = await fetch(
+            `${baseUrl}/rest/v1/support_tickets?id=eq.${encodeURIComponent(tkt.id)}`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`,
+                    Prefer: 'return=representation'
+                },
+                body: JSON.stringify({
+                    status: 'Resolved'
+                })
+            }
+        );
+
+        if (!res.ok) {
+            throw new Error('Gagal memperbarui status tiket di Supabase.');
         }
+
+        const updated = await res.json();
+
+        if (!updated || updated.length === 0) {
+            throw new Error('Tiket tidak ditemukan atau tidak memiliki izin untuk diperbarui.');
+        }
+
+        tkt.resolved = true;
+        renderTicketsAndRequests();
+        showToast(`Tiket ${tkt.id} ditandai selesai.`);
+
+    } catch (err) {
+        console.error(err);
+        showToast(err.message);
+    }
+}
     </script>
 </body>
 </html>
