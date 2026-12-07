@@ -58,7 +58,6 @@
     <!-- ===================================================================== -->
     <div id="admin-login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-indigo-950">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-            <!-- Header Brand -->
             <div class="bg-gradient-to-r from-navy-900 to-blue-900 p-7 text-center text-white relative">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 mx-auto flex items-center justify-center shadow-lg shadow-blue-500/30 mb-3">
                     <i data-lucide="wifi" class="w-8 h-8 text-white stroke-[2.5]"></i>
@@ -67,7 +66,6 @@
                 <p class="text-xs text-cyan-200 mt-1">Admin CRM & Sistem Tagihan Pelanggan WiFi</p>
             </div>
 
-            <!-- Form Login Admin -->
             <div class="p-7">
                 <div class="mb-5">
                     <h2 class="text-base font-bold text-slate-900">Masuk ke Dashboard Admin</h2>
@@ -106,7 +104,6 @@
                     </button>
                 </form>
 
-                <!-- Tombol Cepat Isi Akun Default -->
                 <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                     <span class="text-[11px] text-slate-400">Default: <strong>admin</strong> / <strong>essanet123</strong></span>
                     <button type="button" onclick="fillDefaultAdminLogin()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">
@@ -213,7 +210,9 @@
                 </div>
             </header>
 
-            <!-- TAB 1: DAFTAR KLIEN (CRM) & SIKLUS TAGIHAN -->
+            <!-- ============================================================= -->
+            <!-- TAB 1: DAFTAR KLIEN (CRM) & SIKLUS TAGIHAN                    -->
+            <!-- ============================================================= -->
             <div id="tab-crm" class="p-5 lg:p-8 space-y-6">
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 lg:gap-5">
                     <div class="bg-white p-4 lg:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -275,7 +274,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                                 <i data-lucide="search" class="w-4 h-4"></i>
                             </span>
-                            <input type="text" id="client-search-input" oninput="renderClientTable()" placeholder="Cari nama, kode, alamat..."
+                            <input type="text" id="client-search-input" oninput="renderClientTable()" placeholder="Cari nama, kode, desa, alamat..."
                                 class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
                         </div>
 
@@ -295,25 +294,27 @@
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
-                            
-<thead>
-    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        <th class="py-3.5 px-4">Klien & Alamat</th>
-        <th class="py-3.5 px-4">Desa</th>
-        <th class="py-3.5 px-4">Paket & Harga</th>
-        <th class="py-3.5 px-4">WiFi (SSID / Sandi)</th>
-        <th class="py-3.5 px-4">Siklus & Jatuh Tempo</th>
-        <th class="py-3.5 px-4">Status Tagihan</th>
-        <th class="py-3.5 px-4">Koneksi</th>
-        <th class="py-3.5 px-4 text-right">Aksi Cepat</th>
-    </tr>
-</thead>
-<tbody id="crm-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
-</table>
-
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Klien & Alamat</th>
+                                    <th class="py-3.5 px-4">Desa</th>
+                                    <th class="py-3.5 px-4">Paket & Harga</th>
+                                    <th class="py-3.5 px-4">WiFi (SSID / Sandi)</th>
+                                    <th class="py-3.5 px-4">Siklus & Jatuh Tempo</th>
+                                    <th class="py-3.5 px-4">Status Tagihan</th>
+                                    <th class="py-3.5 px-4">Koneksi</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi Cepat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crm-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <!-- TAB 2: TIKET GANGGUAN & REQUEST GANTI SANDI WIFI -->
+            <!-- ============================================================= -->
+            <!-- TAB 2: TIKET GANGGUAN & REQUEST GANTI SANDI WIFI              -->
+            <!-- ============================================================= -->
             <div id="tab-tickets" class="hidden p-5 lg:p-8 max-w-5xl space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
@@ -344,7 +345,9 @@
                 </div>
             </div>
 
-            <!-- TAB 3: AKUN ADMIN, REKENING ESSANET & SUPABASE -->
+            <!-- ============================================================= -->
+            <!-- TAB 3: AKUN ADMIN, REKENING ESSANET & SUPABASE                -->
+            <!-- ============================================================= -->
             <div id="tab-settings" class="hidden p-5 lg:p-8 max-w-4xl space-y-6">
 
                 <!-- Card Keamanan Akun Login Admin -->
@@ -355,7 +358,7 @@
                         </div>
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Keamanan Akun Login Admin</h3>
-                            <p class="text-xs text-slate-500">Password admin tersinkron otomatis ke tabel <code class="font-mono">app_settings</code> di Supabase bila koneksi cloud aktif.</p>
+                            <p class="text-xs text-slate-500">Password admin tersinkron otomatis ke tabel <code class="font-mono">app_settings</code> di Supabase.</p>
                         </div>
                     </div>
 
@@ -437,11 +440,11 @@
                             </div>
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">Sinkronisasi Cloud Supabase</h3>
-                                <p class="text-xs text-slate-500">Hubungkan Project URL & Anon Key Supabase di tiap perangkat agar data dan sandi admin tersinkron.</p>
+                                <p class="text-xs text-slate-500">Otomatis terhubung di setiap device saat membuka link.</p>
                             </div>
                         </div>
-                        <span id="supabase-conn-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 shrink-0">
-                            Penyimpanan Lokal
+                        <span id="supabase-conn-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 shrink-0">
+                            Terhubung Cloud
                         </span>
                     </div>
 
@@ -465,7 +468,7 @@
                                 Simpan & Sinkronkan Supabase
                             </button>
                             <button type="button" onclick="clearSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                                Putuskan Koneksi
+                                Reset ke Bawaan Cloud
                             </button>
                         </div>
                     </form>
@@ -515,17 +518,19 @@
                     </div>
                 </div>
 
-               <div>
-    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Pemasangan</label>
-    <input type="text" id="field-address" placeholder="Blok / No. Rumah / RT RW"
-        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
-</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Desa / Wilayah</label>
+                        <input type="text" id="field-village" placeholder="Nama Desa"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Pemasangan</label>
+                        <input type="text" id="field-address" placeholder="Blok / No. Rumah / RT RW"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
 
-<div>
-    <label class="block text-xs font-bold text-slate-700 mb-1">Desa / Kelurahan</label>
-    <input type="text" id="field-village" placeholder="Masukkan nama desa / kelurahan"
-        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
-</div> 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan Paket WiFi</label>
@@ -601,8 +606,8 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500 mb-3">Format kolom: <code class="font-mono">code,name,wa,address,packageName,fee,ssid,wifiPass,activationDate,billingStatus,status</code></p>
-            <textarea id="csv-import-textarea" rows="6" placeholder="ESSA-005,Andi Wijaya,6281234567899,Blok D1 No. 4,ESSANET Home 25 Mbps,175000,ESSANET_Andi,andi12345,2026-12-01,Belum Bayar,Online"
+            <p class="text-xs text-slate-500 mb-3">Format kolom: <code class="font-mono">code,name,wa,village,address,packageName,fee,ssid,wifiPass,activationDate,billingStatus,status</code></p>
+            <textarea id="csv-import-textarea" rows="6" placeholder="ESSA-005,Andi Wijaya,6281234567899,Sukamaju,Blok D1 No. 4,ESSANET Home 25 Mbps,175000,ESSANET_Andi,andi12345,2026-12-01,Belum Bayar,Online"
                 class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
             <div class="mt-4 flex justify-end gap-2">
                 <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
@@ -621,17 +626,17 @@
         const ADMIN_CRED_KEY = 'essanet_admin_credentials';
         const ADMIN_SESSION_KEY = 'essanet_admin_logged_in';
         const SB_CONFIG_KEY = 'essanet_sb_config';
-    const DEFAULT_SB_CONFIG = {
-        url: 'https://ypgywvxorptrcdvwlgxd.supabase.co',
-        key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZ3l3dnhvcnB0cmNkdndsZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NjM3NzUsImV4cCI6MjExMjEzOTc3NX0.8cNecElb5Avdz0r2ahhdeUDxgMnn8SKuaN6Cyt_0KMc'
-    };
-        // Kredensial Admin (Default: admin / essanet123)
+
+        const DEFAULT_SB_CONFIG = {
+            url: 'https://ypgywvxorptrcdvwlgxd.supabase.co',
+            key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZ3l3dnhvcnB0cmNkdndsZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NjM3NzUsImV4cCI6MjExMjEzOTc3NX0.8cNecElb5Avdz0r2ahhdeUDxgMnn8SKuaN6Cyt_0KMc'
+        };
+
         let adminCredentials = JSON.parse(localStorage.getItem(ADMIN_CRED_KEY)) || {
             username: 'admin',
             password: 'essanet123'
         };
 
-        // Info Rekening Pembayaran ESSANET
         let paymentInfo = JSON.parse(localStorage.getItem(PAYMENT_KEY)) || {
             bank: 'BCA',
             number: '8820 4519 20',
@@ -640,13 +645,11 @@
             note: 'Mohon kirim bukti transfer setelah pembayaran ya.'
         };
 
-        // Konfigurasi Supabase
-       const savedSbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY));
+        let sbConfig = JSON.parse(localStorage.getItem(SB_CONFIG_KEY)) || { ...DEFAULT_SB_CONFIG };
+        if (!sbConfig.url || !sbConfig.key) {
+            sbConfig = { ...DEFAULT_SB_CONFIG };
+        }
 
-let sbConfig = {
-    url: savedSbConfig?.url || DEFAULT_SB_CONFIG.url,
-    key: savedSbConfig?.key || DEFAULT_SB_CONFIG.key
-};
         function getCleanSbUrl() {
             return String(sbConfig.url || '').trim().replace(/\/+$/, '');
         }
@@ -663,7 +666,6 @@ let sbConfig = {
             }
         }
 
-        // Ambil password admin terbaru dari tabel app_settings di Supabase
         async function loadAdminCredentialsFromSupabase() {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key) return false;
@@ -689,71 +691,30 @@ let sbConfig = {
             }
         }
 
-// Membaca periode tagihan dari Supabase
-async function loadBillingPeriodFromSupabase() {
-    const baseUrl = getCleanSbUrl();
-    if (!baseUrl || !sbConfig.key) return false;
-
-    try {
-        const res = await fetch(
-            `${baseUrl}/rest/v1/app_settings?id=eq.main_admin&select=billing_period`,
-            {
-                headers: {
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`
-                }
+        async function pushAdminPasswordToSupabase(newPassword) {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key) return false;
+            try {
+                const res = await fetch(`${baseUrl}/rest/v1/app_settings?on_conflict=id`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`,
+                        Prefer: 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify([{
+                        id: 'main_admin',
+                        admin_password: newPassword,
+                        updated_at: new Date().toISOString()
+                    }])
+                });
+                return res.ok;
+            } catch (err) {
+                return false;
             }
-        );
+        }
 
-        if (!res.ok) return false;
-
-        const rows = await res.json();
-
-        if (!Array.isArray(rows) || rows.length === 0) return false;
-
-        return rows[0].billing_period;
-
-    } catch (err) {
-        console.error('Gagal membaca periode Cloud:', err);
-        return false;
-    }
-}
-
-
-// Menyimpan periode tagihan ke Supabase
-async function saveBillingPeriodToSupabase(periodKey) {
-    const baseUrl = getCleanSbUrl();
-    if (!baseUrl || !sbConfig.key) return false;
-
-    try {
-        const res = await fetch(
-            `${baseUrl}/rest/v1/app_settings?id=eq.main_admin`,
-            {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`,
-                    Prefer: 'return=minimal'
-                },
-                body: JSON.stringify({
-                    billing_period: periodKey,
-                    updated_at: new Date().toISOString()
-                })
-            }
-        );
-
-        return res.ok;
-
-    } catch (err) {
-        console.error('Gagal menyimpan periode Cloud:', err);
-        return false;
-    }
-}
-
-
-
-        // Helper sinkronisasi data klien ke/dari Supabase
         async function loadClientsFromSupabase() {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key) return false;
@@ -766,14 +727,14 @@ async function saveBillingPeriodToSupabase(periodKey) {
                 });
                 if (!res.ok) return false;
                 const rows = await res.json();
-                if (!Array.isArray(rows)) return false;
+                if (!Array.isArray(rows) || rows.length === 0) return false;
 
                 clients = rows.map(r => ({
                     code: r.customer_code,
                     name: r.full_name,
                     wa: r.whatsapp || '628000000000',
-                    address: r.address || '',
                     village: r.village || '',
+                    address: r.address || '',
                     packageName: r.package_name || 'ESSANET Home 25 Mbps',
                     fee: Number(r.monthly_fee || 0),
                     ssid: r.wifi_ssid || '',
@@ -790,85 +751,39 @@ async function saveBillingPeriodToSupabase(periodKey) {
             }
         }
 
-        
+        async function pushClientToSupabase(clientObj) {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key || !clientObj) return;
+            try {
+                const payload = [{
+                    customer_code: clientObj.code,
+                    full_name: clientObj.name,
+                    whatsapp: clientObj.wa,
+                    address: clientObj.address,
+                    package_name: clientObj.packageName,
+                    monthly_fee: Number(clientObj.fee || 0),
+                    activation_date: clientObj.activationDate,
+                    billing_status: clientObj.billingStatus,
+                    wifi_ssid: clientObj.ssid,
+                    wifi_password: clientObj.wifiPass,
+                    status: clientObj.status
+                }];
 
-// Simpan password admin baru ke Supabase
-async function pushAdminPasswordToSupabase(newPassword) {
-    const baseUrl = getCleanSbUrl();
-    if (!baseUrl || !sbConfig.key) return false;
-
-    try {
-        const res = await fetch(`${baseUrl}/rest/v1/app_settings?on_conflict=id`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                apikey: sbConfig.key,
-                Authorization: `Bearer ${sbConfig.key}`,
-                Prefer: 'resolution=merge-duplicates,return=minimal'
-            },
-            body: JSON.stringify([{
-                id: 'main_admin',
-                admin_password: newPassword,
-                updated_at: new Date().toISOString()
-            }])
-        });
-
-        return res.ok;
-    } catch (err) {
-        console.error('Gagal menyimpan password admin:', err);
-        return false;
-    }
-}
-
-// Sinkronisasi data pelanggan ke Supabase
-async function pushClientToSupabase(clientObj) {
-    const baseUrl = getCleanSbUrl();
-
-    if (!baseUrl || !sbConfig.key || !clientObj) return false;
-
-    try {
-        const payload = [{
-            customer_code: clientObj.code,
-            full_name: clientObj.name,
-            whatsapp: clientObj.wa,
-            address: clientObj.address,
-            village: clientObj.village || '',
-            package_name: clientObj.packageName,
-            monthly_fee: Number(clientObj.fee || 0),
-            activation_date: clientObj.activationDate,
-            billing_status: clientObj.billingStatus,
-            wifi_ssid: clientObj.ssid,
-            wifi_password: clientObj.wifiPass,
-            status: clientObj.status
-        }];
-
-        const res = await fetch(`${baseUrl}/rest/v1/customers?on_conflict=customer_code`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                apikey: sbConfig.key,
-                Authorization: `Bearer ${sbConfig.key}`,
-                Prefer: 'resolution=merge-duplicates,return=minimal'
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) {
-            console.error('Supabase error:', await res.text());
-            return false;
+                await fetch(`${baseUrl}/rest/v1/customers?on_conflict=customer_code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`,
+                        Prefer: 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                // Tetap aman di penyimpanan lokal jika koneksi terputus
+            }
         }
 
-        return true;
-
-    } catch (err) {
-        console.error('Supabase connection error:', err);
-        return false;
-    }
-}
-
-
-
-        // Helper Kalender & Siklus Tagihan Otomatis (Terbit Tgl 1, Jatuh Tempo Tgl 5)
         function getBillingCycleInfo() {
             const now = new Date();
             const year = now.getFullYear();
@@ -900,12 +815,12 @@ async function pushClientToSupabase(clientObj) {
             };
         }
 
-        // Data Awal Klien ESSANET
         const DEFAULT_CLIENTS = [
             {
                 code: 'ESSA-001',
                 name: 'Budi Santoso',
                 wa: '6281234567801',
+                village: 'Cibeureum',
                 address: 'Blok A1 No. 12',
                 packageName: 'ESSANET Fast 50 Mbps',
                 fee: 230000,
@@ -919,6 +834,7 @@ async function pushClientToSupabase(clientObj) {
                 code: 'ESSA-002',
                 name: 'Siti Aminah',
                 wa: '6281234567802',
+                village: 'Sukaraja',
                 address: 'Blok B3 No. 05',
                 packageName: 'ESSANET Home 25 Mbps',
                 fee: 175000,
@@ -932,6 +848,7 @@ async function pushClientToSupabase(clientObj) {
                 code: 'ESSA-003',
                 name: 'M Taufik Ramadhan',
                 wa: '6281234567803',
+                village: 'Margacinta',
                 address: 'Blok C2 No. 19',
                 packageName: 'ESSANET Pro 100 Mbps',
                 fee: 320000,
@@ -945,6 +862,7 @@ async function pushClientToSupabase(clientObj) {
                 code: 'ESSA-004',
                 name: 'Rina Marlina',
                 wa: '6281234567804',
+                village: 'Candali',
                 address: 'Gang Melati No. 08',
                 packageName: 'ESSANET Home 15 Mbps',
                 fee: 130000,
@@ -967,99 +885,34 @@ async function pushClientToSupabase(clientObj) {
             { id: 'TKT-204', code: 'ESSA-003', name: 'M Taufik Ramadhan', issue: 'Lampu LOS berkedip merah sejak sore', time: 'Hari ini, 17:45', resolved: false }
         ];
 
+        function checkMonthlyAutoReset() {
+            const cycle = getBillingCycleInfo();
+            const savedPeriod = localStorage.getItem(PERIOD_KEY);
 
-async function checkMonthlyAutoReset() {
-    const cycle = getBillingCycleInfo();
-
-    const cloudPeriod = await loadBillingPeriodFromSupabase();
-if (cloudPeriod === false) {
-    showToast('Gagal membaca periode tagihan Cloud.', 'error');
-    return;
-}
-    if (cloudPeriod === null) {
-        const saved = await saveBillingPeriodToSupabase(cycle.periodKey);
-
-        if (!saved) {
-            showToast('Gagal mengatur periode tagihan Cloud.', 'error');
-            return;
-        }
-
-        localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-        return;
-    }
-
-    if (cloudPeriod !== cycle.periodKey) {
-        await triggerNewBillingCycle(false);
-    } else {
-        localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-    }
-}
-
-
-
-        
-
-
-async function triggerNewBillingCycle(isManual = false) {
-    const cycle = getBillingCycleInfo();
-    const baseUrl = getCleanSbUrl();
-
-    if (!baseUrl || !sbConfig.key) {
-        showToast('Koneksi Cloud belum tersedia. Reset dibatalkan.', 'error');
-        return;
-    }
-
-    try {
-        const res = await fetch(
-            `${baseUrl}/rest/v1/rpc/reset_monthly_billing`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`
-                },
-                body: JSON.stringify({
-                    p_period: cycle.periodKey
-                })
+            if (!savedPeriod) {
+                localStorage.setItem(PERIOD_KEY, cycle.periodKey);
+                persistClients();
+            } else if (savedPeriod !== cycle.periodKey) {
+                triggerNewBillingCycle(false);
             }
-        );
-
-        if (!res.ok) {
-            console.error('Reset Cloud gagal:', await res.text());
-            showToast('Reset tagihan gagal di Cloud.', 'error');
-            return;
         }
 
-        const didReset = await res.json();
-
-        const cloudLoaded = await loadClientsFromSupabase();
-
-        if (!cloudLoaded) {
-            showToast('Reset diproses, tetapi data pelanggan gagal dimuat ulang.', 'error');
-            return;
+        function triggerNewBillingCycle(isManual = false) {
+            const cycle = getBillingCycleInfo();
+            clients = clients.map(c => ({
+                ...c,
+                billingStatus: 'Belum Bayar'
+            }));
+            localStorage.setItem(PERIOD_KEY, cycle.periodKey);
+            persistClients();
+            renderClientTable();
+            if (isManual) {
+                showToast(`Siklus tagihan ${cycle.periodFullLabel} di-reset ke Belum Bayar!`);
+            }
         }
 
-        localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-
-        if (isManual) {
-            showToast(
-                didReset
-                    ? `Tagihan ${cycle.periodFullLabel} berhasil di-reset!`
-                    : 'Periode ini sudah pernah diproses.',
-                'success'
-            );
-        }
-
-    } catch (err) {
-        console.error('Reset tagihan gagal:', err);
-        showToast('Koneksi Cloud bermasalah. Reset dibatalkan.', 'error');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', async () => {
-    
-        
+        document.addEventListener('DOMContentLoaded', () => {
+            checkMonthlyAutoReset();
 
             if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true') {
                 showDashboardShell();
@@ -1083,25 +936,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('sb-key-input').value = sbConfig.key;
             updateSupabaseStatusUI();
 
-           if (getCleanSbUrl() && sbConfig.key) {
-    const cloudLoaded = await loadClientsFromSupabase();
-    await loadAdminCredentialsFromSupabase();
-
-    if (cloudLoaded) {
-        await checkMonthlyAutoReset();
-    } else {
-        showToast('Data Cloud gagal dimuat. Reset otomatis dilewati.', 'error');
-    }
-}
+            if (getCleanSbUrl() && sbConfig.key) {
+                loadClientsFromSupabase();
+                loadAdminCredentialsFromSupabase();
+            }
 
             renderClientTable();
             renderTicketsAndRequests();
             lucide.createIcons();
         });
 
-        // =====================================================================
-        // NAVIGASI TAB
-        // =====================================================================
         function switchTab(tabName) {
             ['crm', 'tickets', 'settings'].forEach(name => {
                 document.getElementById(`tab-${name}`).classList.add('hidden');
@@ -1123,9 +967,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
         }
 
-        // =====================================================================
-        // LOGIKA LOGIN & KEAMANAN ADMIN
-        // =====================================================================
         function fillDefaultAdminLogin() {
             document.getElementById('login-username').value = adminCredentials.username;
             document.getElementById('login-password').value = adminCredentials.password;
@@ -1144,29 +985,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
         }
 
-        
-async function handleAdminLogin(e) {
-    e.preventDefault();
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
 
-    const user = document.getElementById('login-username').value.trim();
-    const pass = document.getElementById('login-password').value.trim();
+            if (getCleanSbUrl() && sbConfig.key) {
+                await loadAdminCredentialsFromSupabase();
+            }
 
-    if (getCleanSbUrl() && sbConfig.key) {
-        await Promise.race([
-            loadAdminCredentialsFromSupabase(),
-            new Promise(resolve => setTimeout(resolve, 5000))
-        ]);
-    }
-
-    if (user === adminCredentials.username && pass === adminCredentials.password) {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
-        showDashboardShell();
-        showToast(`Selamat datang kembali, ${user}!`);
-    } else {
-        showToast('Username atau Password Admin salah!', 'error');
-    }
-}
-
+            if (user === adminCredentials.username && pass === adminCredentials.password) {
+                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                showDashboardShell();
+                showToast(`Selamat datang kembali, ${user}!`);
+            } else {
+                showToast('Username atau Password Admin salah!', 'error');
+            }
+        }
 
         function showDashboardShell() {
             document.getElementById('admin-login-view').classList.add('hidden');
@@ -1238,13 +1073,15 @@ async function handleAdminLogin(e) {
             }
         }
 
-        function clearSupabaseConfig() {
-            sbConfig = { url: '', key: '' };
+        async function clearSupabaseConfig() {
+            sbConfig = { ...DEFAULT_SB_CONFIG };
             localStorage.removeItem(SB_CONFIG_KEY);
-            document.getElementById('sb-url-input').value = '';
-            document.getElementById('sb-key-input').value = '';
+            document.getElementById('sb-url-input').value = sbConfig.url;
+            document.getElementById('sb-key-input').value = sbConfig.key;
             updateSupabaseStatusUI();
-            showToast('Koneksi Supabase dilepas. Menggunakan penyimpanan lokal.', 'info');
+            await loadAdminCredentialsFromSupabase();
+            await loadClientsFromSupabase();
+            showToast('Dikembalikan ke konfigurasi bawaan Cloud Supabase.', 'info');
         }
 
         function persistClients(targetClient = null) {
@@ -1275,9 +1112,6 @@ async function handleAdminLogin(e) {
             }, 3000);
         }
 
-        // =====================================================================
-        // RENDER TABEL KLIEN CRM & STATISTIK
-        // =====================================================================
         function setClientFilter(filterKey) {
             currentFilter = filterKey;
             document.querySelectorAll('.filter-chip').forEach(btn => {
@@ -1332,8 +1166,8 @@ async function handleAdminLogin(e) {
                 const matchSearch = !search ||
                     c.name.toLowerCase().includes(search) ||
                     c.code.toLowerCase().includes(search) ||
-                    (c.address || '').toLowerCase().includes(search) ||
-(c.village || '').toLowerCase().includes(search);
+                    (c.village || '').toLowerCase().includes(search) ||
+                    (c.address || '').toLowerCase().includes(search);
 
                 if (!matchSearch) return false;
                 if (currentFilter === 'PAID') return c.billingStatus === 'Lunas';
@@ -1377,14 +1211,14 @@ async function handleAdminLogin(e) {
                                 <span class="font-bold text-slate-900">${c.name}</span>
                             </div>
                             <p class="text-[11px] text-slate-400 mt-0.5">${c.address || '-'} • WA: ${c.wa}</p>
-                            </td>
-<td class="py-3.5 px-4">
-    <p class="font-semibold text-slate-700">${c.village || '-'}</p>
-</td>
-<td class="py-3.5 px-4">
-    <p class="font-bold text-slate-800">${c.packageName}</p>
-    <p class="text-[11px] font-semibold text-blue-700">${formatRupiah(c.fee)}/bln</p>
-</td>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-semibold text-slate-700">${c.village || '-'}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-bold text-slate-800">${c.packageName}</p>
+                            <p class="text-[11px] font-semibold text-blue-700">${formatRupiah(c.fee)}/bln</p>
+                        </td>
                         <td class="py-3.5 px-4">
                             <p class="font-semibold text-slate-700">${c.ssid || '-'}</p>
                             <div class="flex items-center gap-1.5 mt-0.5">
@@ -1477,9 +1311,6 @@ Terima kasih telah berlangganan *ESSANET*!`;
             window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        // =====================================================================
-        // MODAL TAMBAH / EDIT & HAPUS KLIEN
-        // =====================================================================
         function openClientModal(editCode = null) {
             const modal = document.getElementById('client-modal');
             const form = document.getElementById('client-form');
@@ -1494,8 +1325,8 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 document.getElementById('field-code').readOnly = true;
                 document.getElementById('field-name').value = c.name;
                 document.getElementById('field-wa').value = c.wa;
-                document.getElementById('field-address').value = c.address || '';
                 document.getElementById('field-village').value = c.village || '';
+                document.getElementById('field-address').value = c.address || '';
                 document.getElementById('field-package-preset').value = 'CUSTOM';
                 document.getElementById('field-package-custom').classList.remove('hidden');
                 document.getElementById('field-package-custom').value = c.packageName;
@@ -1545,22 +1376,20 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 ? (document.getElementById('field-package-custom').value.trim() || 'Paket Custom')
                 : presetVal.split('|')[0];
 
-            
-const newData = {
-    code,
-    name: document.getElementById('field-name').value.trim(),
-    wa: document.getElementById('field-wa').value.trim().replace(/\D/g, ''),
-    address: document.getElementById('field-address').value.trim(),
-    village: document.getElementById('field-village').value.trim(),
-    packageName,
-    fee: Number(document.getElementById('field-fee').value || 0),
-    ssid: document.getElementById('field-ssid').value.trim(),
-    wifiPass: document.getElementById('field-wifipass').value.trim(),
-    activationDate: document.getElementById('field-activation').value,
-    billingStatus: document.getElementById('field-billing').value,
-    status: document.getElementById('field-status').value
-};
-
+            const newData = {
+                code,
+                name: document.getElementById('field-name').value.trim(),
+                wa: document.getElementById('field-wa').value.trim().replace(/\D/g, ''),
+                village: document.getElementById('field-village').value.trim(),
+                address: document.getElementById('field-address').value.trim(),
+                packageName,
+                fee: Number(document.getElementById('field-fee').value || 0),
+                ssid: document.getElementById('field-ssid').value.trim(),
+                wifiPass: document.getElementById('field-wifipass').value.trim(),
+                activationDate: document.getElementById('field-activation').value,
+                billingStatus: document.getElementById('field-billing').value,
+                status: document.getElementById('field-status').value
+            };
 
             if (editCode) {
                 const idx = clients.findIndex(c => c.code === editCode);
@@ -1580,57 +1409,18 @@ const newData = {
             renderClientTable();
         }
 
-async function deleteClient(code) {
-    const idx = clients.findIndex(c => c.code === code);
-    if (idx === -1) return;
-
-    const name = clients[idx].name;
-    const baseUrl = getCleanSbUrl();
-
-    if (!baseUrl || !sbConfig.key) {
-        showToast('Koneksi Cloud belum tersedia. Klien tidak dihapus.', 'error');
-        return;
-    }
-
-    try {
-        const res = await fetch(
-            `${baseUrl}/rest/v1/customers?customer_code=eq.${encodeURIComponent(code)}`,
-            {
-                method: 'DELETE',
-                headers: {
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`,
-                    Prefer: 'return=minimal'
-                }
-            }
-        );
-
-        if (!res.ok) {
-            const errorText = await res.text();
-            console.error('Gagal menghapus dari Supabase:', errorText);
-            showToast('Gagal menghapus dari Cloud. Data lokal aman.', 'error');
-            return;
+        function deleteClient(code) {
+            const idx = clients.findIndex(c => c.code === code);
+            if (idx === -1) return;
+            const name = clients[idx].name;
+            clients.splice(idx, 1);
+            persistClients();
+            renderClientTable();
+            showToast(`Klien ${name} dihapus dari daftar lokal.`, 'info');
         }
 
-        clients.splice(idx, 1);
-        persistClients();
-        renderClientTable();
-
-        showToast(`Klien ${name} berhasil dihapus dari Cloud.`, 'success');
-
-    } catch (err) {
-        console.error('Koneksi Supabase gagal:', err);
-        showToast('Koneksi Cloud bermasalah. Klien tidak dihapus.', 'error');
-    }
-}
-
-        
-
-        // =====================================================================
-        // EXPORT & IMPORT CSV
-        // =====================================================================
         function exportClientsCSV() {
-            const headers = ['code', 'name', 'wa', 'address', 'packageName', 'fee', 'ssid', 'wifiPass', 'activationDate', 'billingStatus', 'status'];
+            const headers = ['code', 'name', 'wa', 'village', 'address', 'packageName', 'fee', 'ssid', 'wifiPass', 'activationDate', 'billingStatus', 'status'];
             const rows = clients.map(c => headers.map(h => `"${String(c[h] ?? '').replace(/"/g, '""')}"`).join(','));
             const csv = [headers.join(','), ...rows].join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1667,14 +1457,15 @@ async function deleteClient(code) {
                     code: cols[0].toUpperCase(),
                     name: cols[1] || 'Pelanggan Baru',
                     wa: (cols[2] || '628000000000').replace(/\D/g, ''),
-                    address: cols[3] || '',
-                    packageName: cols[4] || 'ESSANET Home 25 Mbps',
-                    fee: Number(cols[5] || 175000),
-                    ssid: cols[6] || '',
-                    wifiPass: cols[7] || '',
-                    activationDate: cols[8] || new Date().toISOString().split('T')[0],
-                    billingStatus: cols[9] === 'Lunas' ? 'Lunas' : 'Belum Bayar',
-                    status: cols[10] === 'Isolir' ? 'Isolir' : 'Online'
+                    village: cols[3] || '',
+                    address: cols[4] || '',
+                    packageName: cols[5] || 'ESSANET Home 25 Mbps',
+                    fee: Number(cols[6] || 175000),
+                    ssid: cols[7] || '',
+                    wifiPass: cols[8] || '',
+                    activationDate: cols[9] || new Date().toISOString().split('T')[0],
+                    billingStatus: cols[10] === 'Lunas' ? 'Lunas' : 'Belum Bayar',
+                    status: cols[11] === 'Isolir' ? 'Isolir' : 'Online'
                 };
                 const existingIdx = clients.findIndex(c => c.code === item.code);
                 if (existingIdx !== -1) clients[existingIdx] = item;
@@ -1689,9 +1480,6 @@ async function deleteClient(code) {
             showToast(`${added} data klien berhasil diimport!`);
         }
 
-        // =====================================================================
-        // RENDER TIKET & REQUEST GANTI SANDI
-        // =====================================================================
         function renderTicketsAndRequests() {
             const pwContainer = document.getElementById('admin-pw-requests-list');
             const tktContainer = document.getElementById('admin-tickets-list');
