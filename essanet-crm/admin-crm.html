@@ -1570,20 +1570,22 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 ? (document.getElementById('field-package-custom').value.trim() || 'Paket Custom')
                 : presetVal.split('|')[0];
 
-            const newData = {
-                code,
-                name: document.getElementById('field-name').value.trim(),
-                wa: document.getElementById('field-wa').value.trim().replace(/\D/g, ''),
-                address: document.getElementById('field-address').value.trim()
-                village: document.getElementById('field-village').value.trim(),,
-                packageName,
-                fee: Number(document.getElementById('field-fee').value || 0),
-                ssid: document.getElementById('field-ssid').value.trim(),
-                wifiPass: document.getElementById('field-wifipass').value.trim(),
-                activationDate: document.getElementById('field-activation').value,
-                billingStatus: document.getElementById('field-billing').value,
-                status: document.getElementById('field-status').value
-            };
+            
+const newData = {
+    code,
+    name: document.getElementById('field-name').value.trim(),
+    wa: document.getElementById('field-wa').value.trim().replace(/\D/g, ''),
+    address: document.getElementById('field-address').value.trim(),
+    village: document.getElementById('field-village').value.trim(),
+    packageName,
+    fee: Number(document.getElementById('field-fee').value || 0),
+    ssid: document.getElementById('field-ssid').value.trim(),
+    wifiPass: document.getElementById('field-wifipass').value.trim(),
+    activationDate: document.getElementById('field-activation').value,
+    billingStatus: document.getElementById('field-billing').value,
+    status: document.getElementById('field-status').value
+};
+
 
             if (editCode) {
                 const idx = clients.findIndex(c => c.code === editCode);
