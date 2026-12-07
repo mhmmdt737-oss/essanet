@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/essanet-crm/admin-crm.html"
+    },
+    {
+      "source": "/portal",
+      "destination": "/essanet-crm/client-portal.html"
+    }
+  ]
+}
