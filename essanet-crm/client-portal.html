@@ -345,6 +345,7 @@
             }
 
             try {
+                const waWindow = window.open('about:blank', '_blank');
                 const res = await fetch(`${SB_CONFIG.url}/rest/v1/wifi_requests`, {
                     method: 'POST',
                     headers: {
@@ -386,8 +387,11 @@ Mohon periksa dan setujui permintaan saya melalui CRM Admin.
 Terima kasih.`;
 
                 const linkWA = `https://wa.me/${nomorAdmin}?text=${encodeURIComponent(pesan)}`;
-
-                window.open(linkWA, '_blank');
+                if (waWindow) {
+    waWindow.location.href = linkWA;
+} else {
+    showToast('WhatsApp diblokir browser. Izinkan pop-up untuk portal ESSANET.', 'error');
+}
 
                 document.getElementById('wifi-ssid-input').value = '';
                 document.getElementById('wifi-pass-input').value = '';
