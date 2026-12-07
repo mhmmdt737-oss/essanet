@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Pelanggan WiFi - ESSANET</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: {
+                            800: '#132a4e',
+                            900: '#0a192f',
+                            950: '#06101f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[92%] sm:w-auto pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN LOGIN KLIEN                                                   -->
+    <!-- ===================================================================== -->
+    <div id="client-login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+            <div class="bg-gradient-to-r from-navy-900 to-blue-800 p-7 text-center text-white">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-400 to-blue-500 mx-auto flex items-center justify-center shadow-lg shadow-cyan-500/30 mb-3">
+                    <i data-lucide="wifi" class="w-8 h-8 text-white stroke-[2.5]"></i>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight">ESSANET</h1>
+                <p class="text-xs text-cyan-200 mt-1">Portal Pelanggan • Cek Tagihan, Sandi WiFi & Tiket</p>
+            </div>
+
+            <div class="p-7">
+                <div class="mb-5">
+                    <h2 class="text-base font-bold text-slate-900">Masuk ke Dashboard Klien</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Gunakan Kode Pelanggan dan Nomor WhatsApp terdaftar.</p>
+                </div>
+
+                <form onsubmit="handleClientLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Pelanggan</label>
+                        <input type="text" id="login-code" required placeholder="Contoh: ESSA-001"
+                            class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor WhatsApp Terdaftar</label>
+                        <input type="text" id="login-wa" required placeholder="Contoh: 6281234567801"
+                            class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+
+                    <button type="submit" id="login-submit-btn" class="w-full py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-lg shadow-blue-700/25 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Buka Dashboard Saya</span>
+                    </button>
+                </form>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Tes akun: <strong>ESSA-001</strong></span>
+                    <button type="button" onclick="fillDemoClient()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold transition">
+                        Isi Akun Uji Coba
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DASHBOARD KLIEN                                                       -->
+    <!-- ===================================================================== -->
+    <div id="client-dashboard-view" class="hidden min-h-screen flex-col">
+        <header class="bg-navy-900 text-white px-5 lg:px-8 py-4 shadow-lg sticky top-0 z-20">
+            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="wifi" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 id="portal-client-name" class="text-sm lg:text-base font-extrabold">Nama Pelanggan</h1>
+                        <p id="portal-client-meta" class="text-[11px] text-cyan-200 font-mono">ESSA-001 • Online</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="refreshClientData()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-300"></i>
+                        <span>Sinkronkan</span>
+                    </button>
+                    <button onclick="handleClientLogout()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-5xl w-full mx-auto p-5 lg:p-8 space-y-6">
+
+            <!-- Ringkasan Invoice & Koneksi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500">Tagihan Bulan Ini</span>
+                    <p id="portal-fee-amount" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</p>
+                    <p id="portal-package-label" class="text-xs font-semibold text-blue-700 mt-1">Paket WiFi</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500">Status & Jatuh Tempo</span>
+                    <div id="portal-billing-badge" class="mt-1.5">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Belum Bayar</span>
+                    </div>
+                    <p id="portal-due-label" class="text-xs text-slate-500 mt-2">Jatuh tempo: Tanggal 5</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs font-semibold text-slate-500">Status Layanan & Wilayah</span>
+                    <p id="portal-conn-status" class="text-lg font-extrabold text-emerald-700 mt-1">● Online</p>
+                    <p id="portal-location-label" class="text-xs text-slate-500 mt-1">Desa • Alamat</p>
+                </div>
+            </div>
+
+            <!-- Kartu Invoice & Tombol Konfirmasi WA -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Detail Invoice Bulanan</h2>
+                    <p id="portal-invoice-desc" class="text-xs text-slate-500 mt-1">
+                        Tagihan terbit tiap tanggal 1 dan batas pembayaran tanggal 5 setiap bulan.
+                    </p>
+                </div>
+                <button onclick="sendPaymentConfirmationWA()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-md shrink-0 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Konfirmasi Pembayaran via WA</span>
+                </button>
+            </div>
+
+            <!-- Form Ganti Sandi WiFi & Form Laporan Kendala / Tiket -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Ganti Kata Sandi WiFi -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Ganti Nama & Kata Sandi WiFi</h3>
+                            <p class="text-[11px] text-slate-500">Perubahan langsung tersinkron ke data pelanggan & antrean admin.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleChangeWifi(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama WiFi (SSID)</label>
+                            <input type="text" id="wifi-ssid-input" required
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi WiFi Baru (Min. 6 karakter)</label>
+                            <input type="text" id="wifi-pass-input" minlength="6" required
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-md transition">
+                            Simpan Sandi WiFi Baru
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Buat Tiket Kendala -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="life-buoy" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Laporan Kendala / Buat Tiket</h3>
+                            <p class="text-[11px] text-slate-500">Tiket akan tercatat dan bisa dipantau oleh tim teknis ESSANET.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleCreateTicket(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Detail Kendala Jaringan</label>
+                            <textarea id="ticket-issue-input" rows="4" required placeholder="Contoh: Internet mati total sejak pagi / lampu LOS merah / koneksi lambat..."
+                                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-blue-900 text-white text-xs font-bold shadow-md transition">
+                            Kirim Tiket Kendala
+                        </button>
+                    </form>
+
+                    <div id="my-tickets-list" class="space-y-2 pt-2 border-t border-slate-100"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SB_CONFIG = {
+            url: 'https://ypgywvxorptrcdvwlgxd.supabase.co',
+            key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZ3l3dnhvcnB0cmNkdndsZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NjM3NzUsImV4cCI6MjExMjEzOTc3NX0.8cNecElb5Avdz0r2ahhdeUDxgMnn8SKuaN6Cyt_0KMc'
+        };
+
+        const SESSION_KEY = 'essanet_active_client_code';
+        let activeClient = null;
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-navy-900' : 'bg-emerald-600';
+            toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold pointer-events-auto transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function fillDemoClient() {
+            document.getElementById('login-code').value = 'ESSA-001';
+            document.getElementById('login-wa').value = '6281234567801';
+        }
+
+        async function fetchCustomerByCode(code) {
+            const cleanCode = String(code || '').trim().toUpperCase();
+            const res = await fetch(`${SB_CONFIG.url}/rest/v1/customers?customer_code=eq.${encodeURIComponent(cleanCode)}&select=*`, {
+                headers: {
+                    apikey: SB_CONFIG.key,
+                    Authorization: `Bearer ${SB_CONFIG.key}`
+                }
+            });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+        }
+
+        async function handleClientLogin(e) {
+            e.preventDefault();
+            const code = document.getElementById('login-code').value.trim().toUpperCase();
+            const wa = document.getElementById('login-wa').value.trim().replace(/\D/g, '');
+
+            const row = await fetchCustomerByCode(code);
+            if (!row) {
+                showToast('Kode pelanggan tidak ditemukan!', 'error');
+                return;
+            }
+
+            const storedWa = String(row.whatsapp || '').replace(/\D/g, '');
+            if (storedWa && wa !== storedWa) {
+                showToast('Nomor WhatsApp tidak sesuai dengan data pelanggan!', 'error');
+                return;
+            }
+
+            activeClient = row;
+            localStorage.setItem(SESSION_KEY, row.customer_code);
+            renderClientDashboard();
+            await loadMyTickets();
+        }
+
+        function renderClientDashboard() {
+            if (!activeClient) return;
+            document.getElementById('client-login-view').classList.add('hidden');
+            const dash = document.getElementById('client-dashboard-view');
+            dash.classList.remove('hidden');
+            dash.classList.add('flex');
+
+            const now = new Date();
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const dueLabel = `05 ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+            const isPaid = activeClient.billing_status === 'Lunas';
+
+            document.getElementById('portal-client-name').textContent = activeClient.full_name;
+            document.getElementById('portal-client-meta').textContent = `${activeClient.customer_code} • ${activeClient.status || 'Online'}`;
+            document.getElementById('portal-fee-amount').textContent = formatRupiah(activeClient.monthly_fee);
+            document.getElementById('portal-package-label').textContent = activeClient.package_name || 'Paket WiFi ESSANET';
+            document.getElementById('portal-due-label').textContent = `Jatuh tempo: ${dueLabel}`;
+            document.getElementById('portal-conn-status').textContent = activeClient.status === 'Isolir' ? '○ Isolir' : '● Online';
+            document.getElementById('portal-conn-status').className = activeClient.status === 'Isolir'
+                ? 'text-lg font-extrabold text-rose-700 mt-1'
+                : 'text-lg font-extrabold text-emerald-700 mt-1';
+            document.getElementById('portal-location-label').textContent = `${activeClient.village || '-'} • ${activeClient.address || '-'}`;
+
+            document.getElementById('portal-billing-badge').innerHTML = isPaid
+                ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">✓ Lunas</span>`
+                : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Belum Bayar</span>`;
+
+            document.getElementById('portal-invoice-desc').textContent =
+                `Periode ${monthNames[now.getMonth()]} ${now.getFullYear()} • Jatuh tempo ${dueLabel} • Status: ${activeClient.billing_status || 'Belum Bayar'}.`;
+
+            document.getElementById('wifi-ssid-input').value = activeClient.wifi_ssid || '';
+            document.getElementById('wifi-pass-input').value = activeClient.wifi_password || '';
+            lucide.createIcons();
+        }
+
+        async function refreshClientData() {
+            if (!activeClient) return;
+            const latest = await fetchCustomerByCode(activeClient.customer_code);
+            if (latest) {
+                activeClient = latest;
+                renderClientDashboard();
+                await loadMyTickets();
+                showToast('Data tagihan & profil berhasil diperbarui!');
+            }
+        }
+
+        function handleClientLogout() {
+            activeClient = null;
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById('client-dashboard-view').classList.add('hidden');
+            document.getElementById('client-dashboard-view').classList.remove('flex');
+            document.getElementById('client-login-view').classList.remove('hidden');
+        }
+
+        async function handleChangeWifi(e) {
+            e.preventDefault();
+            if (!activeClient) return;
+            const newSsid = document.getElementById('wifi-ssid-input').value.trim();
+            const newPass = document.getElementById('wifi-pass-input').value.trim();
+
+            const patchRes = await fetch(`${SB_CONFIG.url}/rest/v1/customers?customer_code=eq.${encodeURIComponent(activeClient.customer_code)}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: SB_CONFIG.key,
+                    Authorization: `Bearer ${SB_CONFIG.key}`,
+                    Prefer: 'return=minimal'
+                },
+                body: JSON.stringify({
+                    wifi_ssid: newSsid,
+                    wifi_password: newPass
+                })
+            });
+
+            if (!patchRes.ok) {
+                showToast('Gagal menyimpan sandi WiFi ke Supabase.', 'error');
+                return;
+            }
+
+            await fetch(`${SB_CONFIG.url}/rest/v1/wifi_requests`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: SB_CONFIG.key,
+                    Authorization: `Bearer ${SB_CONFIG.key}`,
+                    Prefer: 'return=minimal'
+                },
+                body: JSON.stringify([{
+                    id: 'REQ-' + Date.now(),
+                    customer_code: activeClient.customer_code,
+                    customer_name: activeClient.full_name,
+                    new_ssid: newSsid,
+                    new_password: newPass,
+                    status: 'Pending'
+                }])
+            });
+
+            activeClient.wifi_ssid = newSsid;
+            activeClient.wifi_password = newPass;
+            showToast('Nama & kata sandi WiFi berhasil diperbarui!');
+        }
+
+        async function handleCreateTicket(e) {
+            e.preventDefault();
+            if (!activeClient) return;
+            const issue = document.getElementById('ticket-issue-input').value.trim();
+            if (!issue) return;
+
+            const ticketId = 'TKT-' + String(Date.now()).slice(-5);
+            const res = await fetch(`${SB_CONFIG.url}/rest/v1/support_tickets`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: SB_CONFIG.key,
+                    Authorization: `Bearer ${SB_CONFIG.key}`,
+                    Prefer: 'return=minimal'
+                },
+                body: JSON.stringify([{
+                    id: ticketId,
+                    customer_code: activeClient.customer_code,
+                    customer_name: activeClient.full_name,
+                    issue,
+                    status: 'Open'
+                }])
+            });
+
+            if (!res.ok) {
+                showToast('Gagal mengirim tiket kendala.', 'error');
+                return;
+            }
+
+            document.getElementById('ticket-issue-input').value = '';
+            showToast(`Tiket ${ticketId} berhasil dikirim ke tim ESSANET!`);
+            await loadMyTickets();
+        }
+
+        async function loadMyTickets() {
+            if (!activeClient) return;
+            const container = document.getElementById('my-tickets-list');
+            try {
+                const res = await fetch(`${SB_CONFIG.url}/rest/v1/support_tickets?customer_code=eq.${encodeURIComponent(activeClient.customer_code)}&order=created_at.desc`, {
+                    headers: {
+                        apikey: SB_CONFIG.key,
+                        Authorization: `Bearer ${SB_CONFIG.key}`
+                    }
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    container.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada tiket kendala yang dikirim.</p>`;
+                    return;
+                }
+                container.innerHTML = rows.slice(0, 5).map(t => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${t.id} • ${t.issue}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'Resolved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${t.status}</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                // Abaikan jika gagal memuat riwayat tiket
+            }
+        }
+
+        function sendPaymentConfirmationWA() {
+            if (!activeClient) return;
+            const msg =
+`Halo Admin *ESSANET*,
+Saya *${activeClient.full_name}* (*${activeClient.customer_code}*) ingin konfirmasi pembayaran tagihan WiFi *${activeClient.package_name}* sebesar *${formatRupiah(activeClient.monthly_fee)}*.`;
+            window.open(`https://wa.me/6281234567890?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            const savedCode = localStorage.getItem(SESSION_KEY);
+            if (savedCode) {
+                const row = await fetchCustomerByCode(savedCode);
+                if (row) {
+                    activeClient = row;
+                    renderClientDashboard();
+                    await loadMyTickets();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
