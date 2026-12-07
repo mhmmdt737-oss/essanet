@@ -689,11 +689,7 @@ let sbConfig = {
             }
         }
 
-        // Simpan password admin baru ke tabel app_settings di Supabase
-        async function pushAdminPasswordToSupabase(newPassword) {
-            
 // Membaca periode tagihan dari Supabase
-
 async function loadBillingPeriodFromSupabase() {
     const baseUrl = getCleanSbUrl();
     if (!baseUrl || !sbConfig.key) return false;
@@ -755,28 +751,7 @@ async function saveBillingPeriodToSupabase(periodKey) {
     }
 }
 
-            const baseUrl = getCleanSbUrl();
-            if (!baseUrl || !sbConfig.key) return false;
-            try {
-                const res = await fetch(`${baseUrl}/rest/v1/app_settings?on_conflict=id`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        apikey: sbConfig.key,
-                        Authorization: `Bearer ${sbConfig.key}`,
-                        Prefer: 'resolution=merge-duplicates,return=minimal'
-                    },
-                    body: JSON.stringify([{
-                        id: 'main_admin',
-                        admin_password: newPassword,
-                        updated_at: new Date().toISOString()
-                    }])
-                });
-                return res.ok;
-            } catch (err) {
-                return false;
-            }
-        }
+
 
         // Helper sinkronisasi data klien ke/dari Supabase
         async function loadClientsFromSupabase() {
