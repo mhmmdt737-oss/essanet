@@ -295,21 +295,22 @@
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                    <th class="py-3.5 px-4">Klien & Alamat</th>
-                                    <th class="py-3.5 px-4">Paket & Harga</th>
-                                    <th class="py-3.5 px-4">WiFi (SSID / Sandi)</th>
-                                    <th class="py-3.5 px-4">Siklus & Jatuh Tempo</th>
-                                    <th class="py-3.5 px-4">Status Tagihan</th>
-                                    <th class="py-3.5 px-4">Koneksi</th>
-                                    <th class="py-3.5 px-4 text-right">Aksi Cepat</th>
-                                </tr>
-                            </thead>
-                            <tbody id="crm-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
-                        </table>
-                    </div>
-                </div>
+                            
+<thead>
+    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <th class="py-3.5 px-4">Klien & Alamat</th>
+        <th class="py-3.5 px-4">Desa</th>
+        <th class="py-3.5 px-4">Paket & Harga</th>
+        <th class="py-3.5 px-4">WiFi (SSID / Sandi)</th>
+        <th class="py-3.5 px-4">Siklus & Jatuh Tempo</th>
+        <th class="py-3.5 px-4">Status Tagihan</th>
+        <th class="py-3.5 px-4">Koneksi</th>
+        <th class="py-3.5 px-4 text-right">Aksi Cepat</th>
+    </tr>
+</thead>
+<tbody id="crm-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+</table>
+
             </div>
 
             <!-- TAB 2: TIKET GANGGUAN & REQUEST GANTI SANDI WIFI -->
@@ -514,12 +515,17 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Pemasangan</label>
-                    <input type="text" id="field-address" placeholder="Blok / No. Rumah / RT RW"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
-                </div>
+               <div>
+    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Pemasangan</label>
+    <input type="text" id="field-address" placeholder="Blok / No. Rumah / RT RW"
+        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+</div>
 
+<div>
+    <label class="block text-xs font-bold text-slate-700 mb-1">Desa / Kelurahan</label>
+    <input type="text" id="field-village" placeholder="Masukkan nama desa / kelurahan"
+        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+</div> 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan Paket WiFi</label>
@@ -792,6 +798,7 @@ async function saveBillingPeriodToSupabase(periodKey) {
                     name: r.full_name,
                     wa: r.whatsapp || '628000000000',
                     address: r.address || '',
+                    village: r.village || '',
                     packageName: r.package_name || 'ESSANET Home 25 Mbps',
                     fee: Number(r.monthly_fee || 0),
                     ssid: r.wifi_ssid || '',
@@ -850,6 +857,7 @@ async function pushClientToSupabase(clientObj) {
             full_name: clientObj.name,
             whatsapp: clientObj.wa,
             address: clientObj.address,
+            village: clientObj.village || '',
             package_name: clientObj.packageName,
             monthly_fee: Number(clientObj.fee || 0),
             activation_date: clientObj.activationDate,
@@ -1502,6 +1510,7 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 document.getElementById('field-name').value = c.name;
                 document.getElementById('field-wa').value = c.wa;
                 document.getElementById('field-address').value = c.address || '';
+                document.getElementById('field-village').value = c.village || '';
                 document.getElementById('field-package-preset').value = 'CUSTOM';
                 document.getElementById('field-package-custom').classList.remove('hidden');
                 document.getElementById('field-package-custom').value = c.packageName;
@@ -1555,7 +1564,8 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 code,
                 name: document.getElementById('field-name').value.trim(),
                 wa: document.getElementById('field-wa').value.trim().replace(/\D/g, ''),
-                address: document.getElementById('field-address').value.trim(),
+                address: document.getElementById('field-address').value.trim()
+                village: document.getElementById('field-village').value.trim(),,
                 packageName,
                 fee: Number(document.getElementById('field-fee').value || 0),
                 ssid: document.getElementById('field-ssid').value.trim(),
