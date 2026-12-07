@@ -750,7 +750,48 @@
                 return false;
             }
         }
+        async function loadWifiRequestsFromSupabase() {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key) return false;
 
+            try {
+                const res = await fetch(
+                    `${baseUrl}/rest/v1/wifi_requests?select=id,customer_code,customer_name,new_ssid,new_password,status,created_at&order=created_at.desc`,
+                    {
+                        headers: {
+                            apikey: sbConfig.key,
+                            Authorization: `Bearer ${sbConfig.key}`
+                        }
+                    }
+                );
+
+                if (!res.ok) {
+                    console.error('Gagal memuat request WiFi:', await res.text());
+                    return false;
+                }
+
+                const rows = await res.json();
+
+                pwRequests = rows.map(r => ({
+                    id: r.id,
+                    code: r.customer_code,
+                    name: r.customer_name,
+                    newSsid: r.new_ssid,
+                    newPass: r.new_password,
+                    time: r.created_at
+                        ? new Date(r.created_at).toLocaleString('id-ID')
+                        : '-',
+                    done: r.status !== 'Pending'
+                }));
+
+                renderTicketsAndRequests();
+                return true;
+
+            } catch (err) {
+                console.error(err);
+                return false;
+            }
+        }
         async function pushClientToSupabase(clientObj) {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key || !clientObj) return;
@@ -992,6 +1033,11 @@
 
             if (getCleanSbUrl() && sbConfig.key) {
                 await loadAdminCredentialsFromSupabase();
+                if (getCleanSbUrl() && sbConfig.key) {
+    loadClientsFromSupabase();
+    loadAdminCredentialsFromSupabase();
+    loadWifiRequestsFromSupabase();
+}
             }
 
             if (user === adminCredentials.username && pass === adminCredentials.password) {
@@ -1518,21 +1564,89 @@ Terima kasih telah berlangganan *ESSANET*!`;
             `).join('');
         }
 
-        function applyPwRequest(id) {
-            const req = pwRequests.find(r => r.id === id);
-            if (!req) return;
-            const client = clients.find(c => c.code === req.code);
-            if (client) {
-                client.ssid = req.newSsid;
-                client.wifiPass = req.newPass;
-                persistClients(client);
+        async function applyPwRequest(id) {
+    const req = pwRequests.find(r => String(r.id) === String(id));
+    if (!req || req.done) return;
+
+    const baseUrl = getCleanSbUrl();
+
+    if (!baseUrl || !sbConfig.key) {
+        showToast('Supabase belum terhubung!');
+        return;
+    }
+
+    const client = clients.find(c => c.code === req.code);
+
+    if (!client) {
+        showToast('Data pelanggan tidak ditemukan!');
+        return;
+    }
+
+    try {
+        const customerRes = await fetch(
+            `${baseUrl}/rest/v1/customers?customer_code=eq.${encodeURIComponent(req.code)}&select=customer_code`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`,
+                    Prefer: 'return=representation'
+                },
+                body: JSON.stringify({
+                    wifi_ssid: req.newSsid,
+                    wifi_password: req.newPass
+                })
             }
-            req.done = true;
-            renderClientTable();
-            renderTicketsAndRequests();
-            showToast(`SSID & sandi WiFi ${req.name} diperbarui.`);
+        );
+
+        if (!customerRes.ok) {
+            throw new Error('Gagal memperbarui WiFi pelanggan.');
         }
 
+        const updatedCustomer = await customerRes.json();
+
+        if (!updatedCustomer || updatedCustomer.length === 0) {
+            throw new Error('Data pelanggan tidak berhasil diperbarui.');
+        }
+
+        const requestRes = await fetch(
+            `${baseUrl}/rest/v1/wifi_requests?id=eq.${encodeURIComponent(req.id)}`,
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: sbConfig.key,
+                    Authorization: `Bearer ${sbConfig.key}`,
+                    Prefer: 'return=minimal'
+                },
+                body: JSON.stringify({
+                    status: 'Approved'
+                })
+            }
+        );
+
+        if (!requestRes.ok) {
+            throw new Error('WiFi diperbarui, tetapi status request gagal diperbarui.');
+        }
+
+        client.ssid = req.newSsid;
+        client.wifiPass = req.newPass;
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+
+        req.done = true;
+
+        renderClientTable();
+        renderTicketsAndRequests();
+
+        showToast(`WiFi ${req.name} berhasil diperbarui!`);
+
+    } catch (err) {
+        console.error(err);
+        showToast(err.message);
+    }
+}
         function resolveTicket(id) {
             const tkt = supportTickets.find(t => t.id === id);
             if (!tkt) return;
