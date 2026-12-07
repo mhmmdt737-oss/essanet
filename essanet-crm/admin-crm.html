@@ -978,10 +978,10 @@
             updateSupabaseStatusUI();
 
             if (getCleanSbUrl() && sbConfig.key) {
-                loadClientsFromSupabase();
-                loadAdminCredentialsFromSupabase();
-            }
-
+    loadClientsFromSupabase();
+    loadAdminCredentialsFromSupabase();
+    loadWifiRequestsFromSupabase();
+}
             renderClientTable();
             renderTicketsAndRequests();
             lucide.createIcons();
