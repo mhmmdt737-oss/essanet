@@ -331,54 +331,72 @@
             document.getElementById('client-login-view').classList.remove('hidden');
         }
 
-        async function handleChangeWifi(e) {
+                async function handleChangeWifi(e) {
             e.preventDefault();
+
             if (!activeClient) return;
+
             const newSsid = document.getElementById('wifi-ssid-input').value.trim();
             const newPass = document.getElementById('wifi-pass-input').value.trim();
 
-            const patchRes = await fetch(`${SB_CONFIG.url}/rest/v1/customers?customer_code=eq.${encodeURIComponent(activeClient.customer_code)}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: SB_CONFIG.key,
-                    Authorization: `Bearer ${SB_CONFIG.key}`,
-                    Prefer: 'return=minimal'
-                },
-                body: JSON.stringify({
-                    wifi_ssid: newSsid,
-                    wifi_password: newPass
-                })
-            });
-
-            if (!patchRes.ok) {
-                showToast('Gagal menyimpan sandi WiFi ke Supabase.', 'error');
+            if (!newSsid || newPass.length < 6) {
+                showToast('SSID wajib diisi dan password minimal 6 karakter.', 'error');
                 return;
             }
 
-            await fetch(`${SB_CONFIG.url}/rest/v1/wifi_requests`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: SB_CONFIG.key,
-                    Authorization: `Bearer ${SB_CONFIG.key}`,
-                    Prefer: 'return=minimal'
-                },
-                body: JSON.stringify([{
-                    id: 'REQ-' + Date.now(),
-                    customer_code: activeClient.customer_code,
-                    customer_name: activeClient.full_name,
-                    new_ssid: newSsid,
-                    new_password: newPass,
-                    status: 'Pending'
-                }])
-            });
+            try {
+                const res = await fetch(`${SB_CONFIG.url}/rest/v1/wifi_requests`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        apikey: SB_CONFIG.key,
+                        Authorization: `Bearer ${SB_CONFIG.key}`,
+                        Prefer: 'return=minimal'
+                    },
+                    body: JSON.stringify([{
+                        id: 'REQ-' + Date.now(),
+                        customer_code: activeClient.customer_code,
+                        customer_name: activeClient.full_name,
+                        new_ssid: newSsid,
+                        new_password: newPass,
+                        status: 'Pending'
+                    }])
+                });
 
-            activeClient.wifi_ssid = newSsid;
-            activeClient.wifi_password = newPass;
-            showToast('Nama & kata sandi WiFi berhasil diperbarui!');
+                if (!res.ok) {
+                    console.error(await res.text());
+                    showToast('Gagal mengirim permintaan ke Admin.', 'error');
+                    return;
+                }
+
+                showToast('Permintaan perubahan WiFi berhasil dikirim. Menunggu persetujuan Admin.');
+
+                const nomorAdmin = '6285891633184';
+
+                const pesan = `Halo Admin ESSANET,
+
+Saya ingin mengajukan perubahan WiFi.
+
+Nama: ${activeClient.full_name}
+Kode Pelanggan: ${activeClient.customer_code}
+SSID Baru: ${newSsid}
+
+Mohon periksa dan setujui permintaan saya melalui CRM Admin.
+
+Terima kasih.`;
+
+                const linkWA = `https://wa.me/${nomorAdmin}?text=${encodeURIComponent(pesan)}`;
+
+                window.open(linkWA, '_blank');
+
+                document.getElementById('wifi-ssid-input').value = '';
+                document.getElementById('wifi-pass-input').value = '';
+
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan koneksi. Silakan coba lagi.', 'error');
+            }
         }
-
         async function handleCreateTicket(e) {
             e.preventDefault();
             if (!activeClient) return;
