@@ -610,8 +610,8 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500 mb-3">Format kolom: <code class="font-mono">code,name,wa,village,address,packageName,fee,ssid,wifiPass,activationDate,billingStatus,status</code></p>
-            <textarea id="csv-import-textarea" rows="6" placeholder="ESSA-005,Andi Wijaya,6281234567899,Sukamaju,Blok D1 No. 4,ESSANET Home 25 Mbps,175000,ESSANET_Andi,andi12345,2026-12-01,Belum Bayar,Online"
+            <p class="text-xs text-slate-500 mb-3">Format kolom (pisahkan dengan <strong>;</strong> atau <strong>,</strong>): <code class="font-mono">code;name;wa;village;address;packageName;fee;ssid;wifiPass;activationDate;billingStatus;status</code></p>
+            <textarea id="csv-import-textarea" rows="6" placeholder="ESSA-005;Andi Wijaya;6281234567899;Sukamaju;Blok D1 No. 4;ESSANET Home 25 Mbps;175000;ESSANET_Andi;andi12345;2026-12-01;Belum Bayar;Online"
                 class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
             <div class="mt-4 flex justify-end gap-2">
                 <button type="button" onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
@@ -1545,17 +1545,45 @@ Terima kasih telah berlangganan *ESSANET*!`;
         }
 
         function exportClientsCSV() {
-            const headers = ['code', 'name', 'wa', 'village', 'address', 'packageName', 'fee', 'ssid', 'wifiPass', 'activationDate', 'billingStatus', 'status'];
-            const rows = clients.map(c => headers.map(h => `"${String(c[h] ?? '').replace(/"/g, '""')}"`).join(','));
-            const csv = [headers.join(','), ...rows].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const sep = ';';
+            const headers = [
+                'Kode Pelanggan',
+                'Nama Lengkap',
+                'Nomor WhatsApp',
+                'Desa',
+                'Alamat Pemasangan',
+                'Paket WiFi',
+                'Tarif Bulanan (Rp)',
+                'Nama WiFi (SSID)',
+                'Sandi WiFi',
+                'Tanggal Aktivasi',
+                'Status Tagihan',
+                'Status Koneksi'
+            ];
+
+            const keys = [
+                'code', 'name', 'wa', 'village', 'address',
+                'packageName', 'fee', 'ssid', 'wifiPass',
+                'activationDate', 'billingStatus', 'status'
+            ];
+
+            const rows = clients.map(c => keys.map(k => {
+                let val = String(c[k] ?? '').replace(/\r?\n/g, ' ').trim();
+                if (k === 'wa' && val) {
+                    return `="${val.replace(/"/g, '""')}"`;
+                }
+                return `"${val.replace(/"/g, '""')}"`;
+            }).join(sep));
+
+            const csvContent = '\uFEFF' + `sep=${sep}\r\n` + [headers.join(sep), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = `essanet-clients-${getBillingCycleInfo().periodKey}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('File CSV klien berhasil diunduh!');
+            showToast('File Spreadsheet (CSV) rapi berhasil diunduh!');
         }
 
         function openImportModal() {
@@ -1572,12 +1600,18 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 showToast('Tempelkan data CSV terlebih dahulu.', 'error');
                 return;
             }
-            const lines = raw.split(/\r?\n/).filter(Boolean);
+            const lines = raw.split(/\r?\n/).filter(l => l.trim() && !l.trim().toLowerCase().startsWith('sep='));
             let added = 0;
 
             lines.forEach(line => {
-                const cols = line.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
-                if (!cols[0] || cols[0].toLowerCase() === 'code') return;
+                const delimiter = line.includes(';') ? ';' : ',';
+                const cols = line.split(delimiter).map(s =>
+                    s.trim().replace(/^="?|"$/g, '').trim()
+                );
+
+                const firstCol = (cols[0] || '').toLowerCase();
+                if (!firstCol || firstCol === 'code' || firstCol === 'kode pelanggan') return;
+
                 const item = {
                     code: cols[0].toUpperCase(),
                     name: cols[1] || 'Pelanggan Baru',
@@ -1585,7 +1619,7 @@ Terima kasih telah berlangganan *ESSANET*!`;
                     village: cols[3] || '',
                     address: cols[4] || '',
                     packageName: cols[5] || 'ESSANET Home 25 Mbps',
-                    fee: Number(cols[6] || 175000),
+                    fee: Number(String(cols[6] || '175000').replace(/\D/g, '')) || 175000,
                     ssid: cols[7] || '',
                     wifiPass: cols[8] || '',
                     activationDate: cols[9] || new Date().toISOString().split('T')[0],
