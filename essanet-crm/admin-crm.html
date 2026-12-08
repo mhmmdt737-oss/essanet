@@ -143,9 +143,11 @@
             </div>
 
             <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto">
-                <button onclick="switchTab('crm')" id="nav-crm" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-md shadow-blue-600/20 whitespace-nowrap transition">
-                    <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-                    <span>Daftar Klien (CRM)</span>
+                <button onclick="switchTab('crm')" id="nav-crm" class="nav-btn flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-md shadow-blue-600/20 whitespace-nowrap transition">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span>Daftar Klien (CRM)</span>
+                    </div>
                 </button>
 
                 <button onclick="switchTab('tickets')" id="nav-tickets" class="nav-btn flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap transition">
@@ -153,12 +155,14 @@
                         <i data-lucide="inbox" class="w-4 h-4 shrink-0"></i>
                         <span>Tiket & Request WiFi</span>
                     </div>
-                    <span id="ticket-badge-count" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-navy-950">2</span>
+                    <span id="ticket-badge-count" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-navy-950">0</span>
                 </button>
 
-                <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap transition">
-                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-                    <span>Akun Admin & Pengaturan</span>
+                <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap transition">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                        <span>Akun Admin & Pengaturan</span>
+                    </div>
                 </button>
             </nav>
 
@@ -192,7 +196,7 @@
                     <div class="flex items-center gap-2">
                         <h2 id="page-title" class="text-lg lg:text-xl font-extrabold text-slate-900 tracking-tight">Daftar Klien WiFi ESSANET</h2>
                         <span id="header-today-badge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
-                            Hari ini: 07 Des 2026
+                            Hari ini: 08 Des 2026
                         </span>
                     </div>
                     <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">Tagihan terbit otomatis setiap tanggal 1 & batas bayar tanggal 5 setiap bulan.</p>
@@ -650,6 +654,15 @@
             sbConfig = { ...DEFAULT_SB_CONFIG };
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function getCleanSbUrl() {
             return String(sbConfig.url || '').trim().replace(/\/+$/, '');
         }
@@ -750,6 +763,7 @@
                 return false;
             }
         }
+
         async function loadWifiRequestsFromSupabase() {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key) return false;
@@ -786,7 +800,6 @@
 
                 renderTicketsAndRequests();
                 return true;
-
             } catch (err) {
                 console.error(err);
                 return false;
@@ -794,46 +807,46 @@
         }
 
         async function loadSupportTicketsFromSupabase() {
-    const baseUrl = getCleanSbUrl();
-    if (!baseUrl || !sbConfig.key) return false;
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key) return false;
 
-    try {
-        const res = await fetch(
-            `${baseUrl}/rest/v1/support_tickets?select=*&order=created_at.desc`,
-            {
-                headers: {
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`
+            try {
+                const res = await fetch(
+                    `${baseUrl}/rest/v1/support_tickets?select=*&order=created_at.desc`,
+                    {
+                        headers: {
+                            apikey: sbConfig.key,
+                            Authorization: `Bearer ${sbConfig.key}`
+                        }
+                    }
+                );
+
+                if (!res.ok) {
+                    console.error('Gagal memuat tiket:', await res.text());
+                    return false;
                 }
-            }
-        );
 
-        if (!res.ok) {
-            console.error('Gagal memuat tiket:', await res.text());
-            return false;
+                const rows = await res.json();
+
+                supportTickets = rows.map(t => ({
+                    id: t.id,
+                    code: t.customer_code,
+                    name: t.customer_name,
+                    issue: t.issue,
+                    time: t.created_at
+                        ? new Date(t.created_at).toLocaleString('id-ID')
+                        : '-',
+                    resolved: t.status !== 'Open'
+                }));
+
+                renderTicketsAndRequests();
+                return true;
+            } catch (err) {
+                console.error('Error tiket:', err);
+                return false;
+            }
         }
 
-        const rows = await res.json();
-
-        supportTickets = rows.map(t => ({
-            id: t.id,
-            code: t.customer_code,
-            name: t.customer_name,
-            issue: t.issue,
-            time: t.created_at
-                ? new Date(t.created_at).toLocaleString('id-ID')
-                : '-',
-            resolved: t.status !== 'Open'
-        }));
-
-        renderTicketsAndRequests();
-        return true;
-
-    } catch (err) {
-        console.error('Error tiket:', err);
-        return false;
-    }
-}
         async function pushClientToSupabase(clientObj) {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key || !clientObj) return;
@@ -842,6 +855,7 @@
                     customer_code: clientObj.code,
                     full_name: clientObj.name,
                     whatsapp: clientObj.wa,
+                    village: clientObj.village,
                     address: clientObj.address,
                     package_name: clientObj.packageName,
                     monthly_fee: Number(clientObj.fee || 0),
@@ -864,6 +878,22 @@
                 });
             } catch (err) {
                 // Tetap aman di penyimpanan lokal jika koneksi terputus
+            }
+        }
+
+        async function deleteClientFromSupabase(code) {
+            const baseUrl = getCleanSbUrl();
+            if (!baseUrl || !sbConfig.key || !code) return;
+            try {
+                await fetch(`${baseUrl}/rest/v1/customers?customer_code=eq.${encodeURIComponent(code)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        apikey: sbConfig.key,
+                        Authorization: `Bearer ${sbConfig.key}`
+                    }
+                });
+            } catch (err) {
+                // Abaikan jika offline
             }
         }
 
@@ -961,9 +991,7 @@
         let currentFilter = 'ALL';
         let visiblePasswords = {};
 
-        let pwRequests = [
-            { id: 'REQ-01', code: 'ESSA-001', name: 'Budi Santoso', newSsid: 'ESSANET_Budi_5G', newPass: 'budi2027ok', time: 'Hari ini, 14:20', done: false }
-        ];
+        let pwRequests = [];
         let supportTickets = [];
 
         function checkMonthlyAutoReset() {
@@ -985,7 +1013,8 @@
                 billingStatus: 'Belum Bayar'
             }));
             localStorage.setItem(PERIOD_KEY, cycle.periodKey);
-            persistClients();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+            clients.forEach(c => pushClientToSupabase(c));
             renderClientTable();
             if (isManual) {
                 showToast(`Siklus tagihan ${cycle.periodFullLabel} di-reset ke Belum Bayar!`);
@@ -1018,11 +1047,12 @@
             updateSupabaseStatusUI();
 
             if (getCleanSbUrl() && sbConfig.key) {
-    loadClientsFromSupabase();
-    loadAdminCredentialsFromSupabase();
-    loadWifiRequestsFromSupabase();
-    loadSupportTicketsFromSupabase();
-}
+                loadClientsFromSupabase();
+                loadAdminCredentialsFromSupabase();
+                loadWifiRequestsFromSupabase();
+                loadSupportTicketsFromSupabase();
+            }
+
             renderClientTable();
             renderTicketsAndRequests();
             lucide.createIcons();
@@ -1074,16 +1104,16 @@
 
             if (getCleanSbUrl() && sbConfig.key) {
                 await loadAdminCredentialsFromSupabase();
-                if (getCleanSbUrl() && sbConfig.key) {
-    loadClientsFromSupabase();
-    loadAdminCredentialsFromSupabase();
-    loadWifiRequestsFromSupabase();
-}
             }
 
             if (user === adminCredentials.username && pass === adminCredentials.password) {
                 sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
                 showDashboardShell();
+                if (getCleanSbUrl() && sbConfig.key) {
+                    loadClientsFromSupabase();
+                    loadWifiRequestsFromSupabase();
+                    loadSupportTicketsFromSupabase();
+                }
                 showToast(`Selamat datang kembali, ${user}!`);
             } else {
                 showToast('Username atau Password Admin salah!', 'error');
@@ -1095,6 +1125,7 @@
             const shell = document.getElementById('admin-app-shell');
             shell.classList.remove('hidden');
             shell.classList.add('flex');
+            lucide.createIcons();
         }
 
         function handleAdminLogout() {
@@ -1104,6 +1135,7 @@
             shell.classList.add('hidden');
             shell.classList.remove('flex');
             document.getElementById('admin-login-view').classList.remove('hidden');
+            lucide.createIcons();
             showToast('Layar berhasil dikunci.', 'info');
         }
 
@@ -1156,6 +1188,8 @@
             if (getCleanSbUrl() && sbConfig.key) {
                 await loadAdminCredentialsFromSupabase();
                 await loadClientsFromSupabase();
+                await loadWifiRequestsFromSupabase();
+                await loadSupportTicketsFromSupabase();
                 showToast('Koneksi Supabase tersimpan dan data diperbarui!');
             }
         }
@@ -1168,6 +1202,8 @@
             updateSupabaseStatusUI();
             await loadAdminCredentialsFromSupabase();
             await loadClientsFromSupabase();
+            await loadWifiRequestsFromSupabase();
+            await loadSupportTicketsFromSupabase();
             showToast('Dikembalikan ke konfigurasi bawaan Cloud Supabase.', 'info');
         }
 
@@ -1189,7 +1225,7 @@
             const icon = type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2';
 
             toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold pointer-events-auto transition-all duration-300`;
-            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             lucide.createIcons();
 
@@ -1279,58 +1315,59 @@
                 const isPaid = c.billingStatus === 'Lunas';
                 const isOverdue = !isPaid && cycle.isPastDue;
                 const isPassShown = !!visiblePasswords[c.code];
+                const safeCode = escapeHtml(c.code);
 
                 const billingBadge = isPaid
-                    ? `<button onclick="toggleBillingStatus('${c.code}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition" title="Klik untuk ubah status">✓ Lunas</button>`
+                    ? `<button onclick="toggleBillingStatus('${safeCode}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition" title="Klik untuk ubah status">✓ Lunas</button>`
                     : isOverdue
-                        ? `<button onclick="toggleBillingStatus('${c.code}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition" title="Klik untuk tandai Lunas">🚨 Terlambat (${cycle.daysLate} hr)</button>`
-                        : `<button onclick="toggleBillingStatus('${c.code}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition" title="Klik untuk tandai Lunas">Belum Bayar</button>`;
+                        ? `<button onclick="toggleBillingStatus('${safeCode}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition" title="Klik untuk tandai Lunas">🚨 Terlambat (${cycle.daysLate} hr)</button>`
+                        : `<button onclick="toggleBillingStatus('${safeCode}')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition" title="Klik untuk tandai Lunas">Belum Bayar</button>`;
 
                 const connBadge = c.status === 'Online'
-                    ? `<button onclick="toggleConnectionStatus('${c.code}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">● Online</button>`
-                    : `<button onclick="toggleConnectionStatus('${c.code}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">○ Isolir</button>`;
+                    ? `<button onclick="toggleConnectionStatus('${safeCode}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">● Online</button>`
+                    : `<button onclick="toggleConnectionStatus('${safeCode}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">○ Isolir</button>`;
 
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4">
                             <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">${c.code}</span>
-                                <span class="font-bold text-slate-900">${c.name}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">${safeCode}</span>
+                                <span class="font-bold text-slate-900">${escapeHtml(c.name)}</span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">${c.address || '-'} • WA: ${c.wa}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.address || '-')} • WA: ${escapeHtml(c.wa)}</p>
                         </td>
                         <td class="py-3.5 px-4">
-                            <span class="font-semibold text-slate-700">${c.village || '-'}</span>
+                            <span class="font-semibold text-slate-700">${escapeHtml(c.village || '-')}</span>
                         </td>
                         <td class="py-3.5 px-4">
-                            <p class="font-bold text-slate-800">${c.packageName}</p>
+                            <p class="font-bold text-slate-800">${escapeHtml(c.packageName)}</p>
                             <p class="text-[11px] font-semibold text-blue-700">${formatRupiah(c.fee)}/bln</p>
                         </td>
                         <td class="py-3.5 px-4">
-                            <p class="font-semibold text-slate-700">${c.ssid || '-'}</p>
+                            <p class="font-semibold text-slate-700">${escapeHtml(c.ssid || '-')}</p>
                             <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="font-mono text-[11px] text-slate-500">${isPassShown ? (c.wifiPass || '-') : '••••••••'}</span>
-                                <button onclick="toggleRowPassword('${c.code}')" class="text-slate-400 hover:text-blue-600" title="Intip Sandi">
+                                <span class="font-mono text-[11px] text-slate-500">${isPassShown ? escapeHtml(c.wifiPass || '-') : '••••••••'}</span>
+                                <button onclick="toggleRowPassword('${safeCode}')" class="text-slate-400 hover:text-blue-600" title="Intip Sandi">
                                     <i data-lucide="${isPassShown ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                         </td>
                         <td class="py-3.5 px-4">
                             <p class="font-bold text-slate-800">Jatuh Tempo: ${cycle.dueDateFormatted}</p>
-                            <p class="text-[11px] text-slate-400">Aktivasi: ${c.activationDate || '-'}</p>
+                            <p class="text-[11px] text-slate-400">Aktivasi: ${escapeHtml(c.activationDate || '-')}</p>
                         </td>
                         <td class="py-3.5 px-4">${billingBadge}</td>
                         <td class="py-3.5 px-4">${connBadge}</td>
                         <td class="py-3.5 px-4 text-right">
                             <div class="inline-flex items-center gap-1.5">
-                                <button onclick="sendWhatsAppInvoice('${c.code}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition" title="Kirim Tagihan WhatsApp">
+                                <button onclick="sendWhatsAppInvoice('${safeCode}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition" title="Kirim Tagihan WhatsApp">
                                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                     <span>Kirim WA</span>
                                 </button>
-                                <button onclick="openClientModal('${c.code}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 transition" title="Edit Klien">
+                                <button onclick="openClientModal('${safeCode}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-blue-100 text-slate-600 hover:text-blue-700 transition" title="Edit Klien">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </button>
-                                <button onclick="deleteClient('${c.code}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition" title="Hapus Klien">
+                                <button onclick="deleteClient('${safeCode}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition" title="Hapus Klien">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
@@ -1496,14 +1533,15 @@ Terima kasih telah berlangganan *ESSANET*!`;
             renderClientTable();
         }
 
-        function deleteClient(code) {
+        async function deleteClient(code) {
             const idx = clients.findIndex(c => c.code === code);
             if (idx === -1) return;
             const name = clients[idx].name;
             clients.splice(idx, 1);
-            persistClients();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+            await deleteClientFromSupabase(code);
             renderClientTable();
-            showToast(`Klien ${name} dihapus dari daftar lokal.`, 'info');
+            showToast(`Klien ${name} dihapus.`, 'info');
         }
 
         function exportClientsCSV() {
@@ -1576,165 +1614,170 @@ Terima kasih telah berlangganan *ESSANET*!`;
             const badge = document.getElementById('ticket-badge-count');
             if (badge) badge.textContent = String(pendingPw + openTkt);
 
-            pwContainer.innerHTML = pwRequests.map(r => `
-                <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-bold text-slate-900">${r.name} <span class="text-slate-400 font-mono">(${r.code})</span></p>
-                        <p class="text-[11px] text-slate-600 mt-0.5">SSID: <strong>${r.newSsid}</strong> • Sandi: <code class="font-mono">${r.newPass}</code></p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">${r.time}</p>
+            pwContainer.innerHTML = pwRequests.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-6">Belum ada request ganti sandi WiFi.</p>`
+                : pwRequests.map(r => `
+                    <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-slate-900">${escapeHtml(r.name)} <span class="text-slate-400 font-mono">(${escapeHtml(r.code)})</span></p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">SSID: <strong>${escapeHtml(r.newSsid)}</strong> • Sandi: <code class="font-mono">${escapeHtml(r.newPass)}</code></p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(r.time)}</p>
+                        </div>
+                        ${r.done
+                            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">Selesai</span>`
+                            : `<button onclick="applyPwRequest('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold shrink-0">Terapkan & Selesai</button>`
+                        }
                     </div>
-                    ${r.done
-                        ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">Selesai</span>`
-                        : `<button onclick="applyPwRequest('${r.id}')" class="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold shrink-0">Terapkan & Selesai</button>`
-                    }
-                </div>
-            `).join('');
+                `).join('');
 
-            tktContainer.innerHTML = supportTickets.map(t => `
-                <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-bold text-slate-900">${t.name} <span class="text-slate-400 font-mono">(${t.code})</span></p>
-                        <p class="text-[11px] text-slate-600 mt-0.5">${t.issue}</p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">${t.time}</p>
+            tktContainer.innerHTML = supportTickets.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-6">Belum ada tiket gangguan pelanggan.</p>`
+                : supportTickets.map(t => `
+                    <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-slate-900">${escapeHtml(t.name)} <span class="text-slate-400 font-mono">(${escapeHtml(t.code)})</span></p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(t.issue)}</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(t.time)}</p>
+                        </div>
+                        ${t.resolved
+                            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">Selesai</span>`
+                            : `<button onclick="resolveTicket('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">Tandai Selesai</button>`
+                        }
                     </div>
-                    ${t.resolved
-                        ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[10px] font-bold">Selesai</span>`
-                        : `<button onclick="resolveTicket('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">Tandai Selesai</button>`
-                    }
-                </div>
-            `).join('');
+                `).join('');
+
+            lucide.createIcons();
         }
 
         async function applyPwRequest(id) {
-    const req = pwRequests.find(r => String(r.id) === String(id));
-    if (!req || req.done) return;
+            const req = pwRequests.find(r => String(r.id) === String(id));
+            if (!req || req.done) return;
 
-    const baseUrl = getCleanSbUrl();
+            const baseUrl = getCleanSbUrl();
 
-    if (!baseUrl || !sbConfig.key) {
-        showToast('Supabase belum terhubung!');
-        return;
-    }
-
-    const client = clients.find(c => c.code === req.code);
-
-    if (!client) {
-        showToast('Data pelanggan tidak ditemukan!');
-        return;
-    }
-
-    try {
-        const customerRes = await fetch(
-            `${baseUrl}/rest/v1/customers?customer_code=eq.${encodeURIComponent(req.code)}&select=customer_code`,
-            {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`,
-                    Prefer: 'return=representation'
-                },
-                body: JSON.stringify({
-                    wifi_ssid: req.newSsid,
-                    wifi_password: req.newPass
-                })
+            if (!baseUrl || !sbConfig.key) {
+                showToast('Supabase belum terhubung!', 'error');
+                return;
             }
-        );
 
-        if (!customerRes.ok) {
-            throw new Error('Gagal memperbarui WiFi pelanggan.');
-        }
+            const client = clients.find(c => c.code === req.code);
 
-        const updatedCustomer = await customerRes.json();
-
-        if (!updatedCustomer || updatedCustomer.length === 0) {
-            throw new Error('Data pelanggan tidak berhasil diperbarui.');
-        }
-
-        const requestRes = await fetch(
-            `${baseUrl}/rest/v1/wifi_requests?id=eq.${encodeURIComponent(req.id)}`,
-            {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`,
-                    Prefer: 'return=minimal'
-                },
-                body: JSON.stringify({
-                    status: 'Approved'
-                })
+            if (!client) {
+                showToast('Data pelanggan tidak ditemukan!', 'error');
+                return;
             }
-        );
 
-        if (!requestRes.ok) {
-            throw new Error('WiFi diperbarui, tetapi status request gagal diperbarui.');
+            try {
+                const customerRes = await fetch(
+                    `${baseUrl}/rest/v1/customers?customer_code=eq.${encodeURIComponent(req.code)}&select=customer_code`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: sbConfig.key,
+                            Authorization: `Bearer ${sbConfig.key}`,
+                            Prefer: 'return=representation'
+                        },
+                        body: JSON.stringify({
+                            wifi_ssid: req.newSsid,
+                            wifi_password: req.newPass
+                        })
+                    }
+                );
+
+                if (!customerRes.ok) {
+                    throw new Error('Gagal memperbarui WiFi pelanggan.');
+                }
+
+                const updatedCustomer = await customerRes.json();
+
+                if (!updatedCustomer || updatedCustomer.length === 0) {
+                    throw new Error('Data pelanggan tidak berhasil diperbarui.');
+                }
+
+                const requestRes = await fetch(
+                    `${baseUrl}/rest/v1/wifi_requests?id=eq.${encodeURIComponent(req.id)}`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: sbConfig.key,
+                            Authorization: `Bearer ${sbConfig.key}`,
+                            Prefer: 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            status: 'Approved'
+                        })
+                    }
+                );
+
+                if (!requestRes.ok) {
+                    throw new Error('WiFi diperbarui, tetapi status request gagal diperbarui.');
+                }
+
+                client.ssid = req.newSsid;
+                client.wifiPass = req.newPass;
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+
+                req.done = true;
+
+                renderClientTable();
+                renderTicketsAndRequests();
+
+                showToast(`WiFi ${req.name} berhasil diperbarui!`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, 'error');
+            }
         }
 
-        client.ssid = req.newSsid;
-        client.wifiPass = req.newPass;
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-
-        req.done = true;
-
-        renderClientTable();
-        renderTicketsAndRequests();
-
-        showToast(`WiFi ${req.name} berhasil diperbarui!`);
-
-    } catch (err) {
-        console.error(err);
-        showToast(err.message);
-    }
-}
         async function resolveTicket(id) {
-    const tkt = supportTickets.find(t => String(t.id) === String(id));
-    if (!tkt || tkt.resolved) return;
+            const tkt = supportTickets.find(t => String(t.id) === String(id));
+            if (!tkt || tkt.resolved) return;
 
-    const baseUrl = getCleanSbUrl();
+            const baseUrl = getCleanSbUrl();
 
-    if (!baseUrl || !sbConfig.key) {
-        showToast('Supabase belum terhubung!');
-        return;
-    }
-
-    try {
-        const res = await fetch(
-            `${baseUrl}/rest/v1/support_tickets?id=eq.${encodeURIComponent(tkt.id)}`,
-            {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                    apikey: sbConfig.key,
-                    Authorization: `Bearer ${sbConfig.key}`,
-                    Prefer: 'return=representation'
-                },
-                body: JSON.stringify({
-                    status: 'Resolved'
-                })
+            if (!baseUrl || !sbConfig.key) {
+                showToast('Supabase belum terhubung!', 'error');
+                return;
             }
-        );
 
-        if (!res.ok) {
-            throw new Error('Gagal memperbarui status tiket di Supabase.');
+            try {
+                const res = await fetch(
+                    `${baseUrl}/rest/v1/support_tickets?id=eq.${encodeURIComponent(tkt.id)}`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: sbConfig.key,
+                            Authorization: `Bearer ${sbConfig.key}`,
+                            Prefer: 'return=representation'
+                        },
+                        body: JSON.stringify({
+                            status: 'Resolved'
+                        })
+                    }
+                );
+
+                if (!res.ok) {
+                    throw new Error('Gagal memperbarui status tiket di Supabase.');
+                }
+
+                const updated = await res.json();
+
+                if (!updated || updated.length === 0) {
+                    throw new Error('Tiket tidak ditemukan atau tidak memiliki izin untuk diperbarui.');
+                }
+
+                tkt.resolved = true;
+                renderTicketsAndRequests();
+                showToast(`Tiket ${tkt.id} ditandai selesai.`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, 'error');
+            }
         }
-
-        const updated = await res.json();
-
-        if (!updated || updated.length === 0) {
-            throw new Error('Tiket tidak ditemukan atau tidak memiliki izin untuk diperbarui.');
-        }
-
-        tkt.resolved = true;
-        renderTicketsAndRequests();
-        showToast(`Tiket ${tkt.id} ditandai selesai.`);
-
-    } catch (err) {
-        console.error(err);
-        showToast(err.message);
-    }
-}
     </script>
 </body>
 </html>
