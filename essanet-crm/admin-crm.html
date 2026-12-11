@@ -1515,6 +1515,17 @@ Terima kasih telah berlangganan *ESSANET*!`;
             window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
+        // Generator ID pelanggan ESSANET: nomor bertambah dan tidak kembali ke nomor lama.
+        function getNextCustomerCode() {
+            const maxFromClients = clients.reduce((max, client) => {
+                const match = String(client.code || '').match(/^ESSA-(\d+)$/i);
+                return match ? Math.max(max, Number(match[1])) : max;
+            }, 0);
+            const savedLastNumber = Number(localStorage.getItem('essanet_last_customer_number') || 0);
+            const nextNumber = Math.max(maxFromClients, savedLastNumber) + 1;
+            return `ESSA-${String(nextNumber).padStart(3, '0')}`;
+        }
+
         function openClientModal(editCode = null) {
             const modal = document.getElementById('client-modal');
             const form = document.getElementById('client-form');
@@ -1541,11 +1552,10 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 document.getElementById('field-billing').value = c.billingStatus;
                 document.getElementById('field-status').value = c.status;
             } else {
-                const nextNum = String(clients.length + 1).padStart(3, '0');
                 document.getElementById('modal-client-title').textContent = 'Tambah Klien Baru ESSANET';
                 document.getElementById('edit-mode-code').value = '';
-                document.getElementById('field-code').value = `ESSA-${nextNum}`;
-                document.getElementById('field-code').readOnly = false;
+                document.getElementById('field-code').value = getNextCustomerCode();
+                document.getElementById('field-code').readOnly = true;
                 document.getElementById('field-package-custom').classList.add('hidden');
                 document.getElementById('field-activation').value = new Date().toISOString().split('T')[0];
                 applyPackagePreset();
@@ -1605,6 +1615,14 @@ Terima kasih telah berlangganan *ESSANET*!`;
                     return;
                 }
                 clients.unshift(newData);
+                const idMatch = String(code).match(/^ESSA-(\d+)$/i);
+                if (idMatch) {
+                    const lastNumber = Math.max(
+                        Number(localStorage.getItem('essanet_last_customer_number') || 0),
+                        Number(idMatch[1])
+                    );
+                    localStorage.setItem('essanet_last_customer_number', String(lastNumber));
+                }
                 showToast(`Klien baru ${newData.name} berhasil ditambahkan!`);
             }
 
