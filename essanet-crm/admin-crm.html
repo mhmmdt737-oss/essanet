@@ -881,6 +881,79 @@
             }
         }
 
+        // Sinkronisasi aman ke Google Sheets melalui Vercel API.
+        // Token rahasia disimpan di Environment Variables Vercel, bukan di browser.
+        async function syncClientToGoogleSheets(action, clientOrCode) {
+            try {
+                const body = { action };
+                if (action === 'delete') {
+                    body.code = clientOrCode;
+                } else {
+                    // Hanya kirim data operasional; password WiFi sengaja tidak disertakan.
+                    body.client = {
+                        code: clientOrCode.code,
+                        name: clientOrCode.name,
+                        wa: clientOrCode.wa,
+                        village: clientOrCode.village,
+                        address: clientOrCode.address,
+                        packageName: clientOrCode.packageName,
+                        fee: Number(clientOrCode.fee || 0),
+                        ssid: clientOrCode.ssid,
+                        activationDate: clientOrCode.activationDate,
+                        billingStatus: clientOrCode.billingStatus,
+                        status: clientOrCode.status
+                    };
+                }
+
+                const response = await fetch('/api/essanet-sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok) {
+                    throw new Error(result.message || 'Sinkronisasi Google Sheets gagal.');
+                }
+                return true;
+            } catch (error) {
+                console.error('Google Sheets sync error:', error);
+                return false;
+            }
+        }
+
+        async function syncAllClientsToGoogleSheets() {
+            try {
+                const safeClients = clients.map(c => ({
+                    code: c.code,
+                    name: c.name,
+                    wa: c.wa,
+                    village: c.village,
+                    address: c.address,
+                    packageName: c.packageName,
+                    fee: Number(c.fee || 0),
+                    ssid: c.ssid,
+                    activationDate: c.activationDate,
+                    billingStatus: c.billingStatus,
+                    status: c.status
+                }));
+                const response = await fetch('/api/essanet-sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'sync_all', clients: safeClients })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok) {
+                    throw new Error(result.message || 'Sinkronisasi seluruh klien gagal.');
+                }
+                showToast(`${result.count || safeClients.length} data klien berhasil disinkronkan ke Google Sheets.`);
+                return true;
+            } catch (error) {
+                console.error('Google Sheets bulk sync error:', error);
+                showToast('Data Supabase tetap tersimpan, tetapi sinkronisasi Google Sheets gagal. Periksa pengaturan Vercel.', 'error');
+                return false;
+            }
+        }
+
         async function deleteClientFromSupabase(code) {
             const baseUrl = getCleanSbUrl();
             if (!baseUrl || !sbConfig.key || !code) return;
@@ -1014,7 +1087,10 @@
             }));
             localStorage.setItem(PERIOD_KEY, cycle.periodKey);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
-            clients.forEach(c => pushClientToSupabase(c));
+            clients.forEach(c => {
+                pushClientToSupabase(c);
+                syncClientToGoogleSheets('upsert', c);
+            });
             renderClientTable();
             if (isManual) {
                 showToast(`Siklus tagihan ${cycle.periodFullLabel} di-reset ke Belum Bayar!`);
@@ -1110,7 +1186,10 @@
                 sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
                 showDashboardShell();
                 if (getCleanSbUrl() && sbConfig.key) {
-                    loadClientsFromSupabase();
+                    const loadedFromCloud = await loadClientsFromSupabase();
+                    if (loadedFromCloud) {
+                        await syncAllClientsToGoogleSheets();
+                    }
                     loadWifiRequestsFromSupabase();
                     loadSupportTicketsFromSupabase();
                 }
@@ -1211,6 +1290,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
             if (targetClient) {
                 pushClientToSupabase(targetClient);
+                syncClientToGoogleSheets('upsert', targetClient);
             }
         }
 
@@ -1540,6 +1620,7 @@ Terima kasih telah berlangganan *ESSANET*!`;
             clients.splice(idx, 1);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
             await deleteClientFromSupabase(code);
+            await syncClientToGoogleSheets('delete', code);
             renderClientTable();
             showToast(`Klien ${name} dihapus.`, 'info');
         }
@@ -1630,6 +1711,7 @@ Terima kasih telah berlangganan *ESSANET*!`;
                 if (existingIdx !== -1) clients[existingIdx] = item;
                 else clients.unshift(item);
                 pushClientToSupabase(item);
+                syncClientToGoogleSheets('upsert', item);
                 added++;
             });
 
